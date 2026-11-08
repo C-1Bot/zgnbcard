@@ -54,6 +54,8 @@
             z-index: -1;
         }
 
+        /* 扫描线原来是 0.05 的红横纹 + 28s 滚动，读起来像老式监控屏，
+           和红金卡牌不是一个调性。压到 0.02 并放慢到 45s，只留一点织物质感。 */
         body::after {
             content: "";
             position: fixed;
@@ -62,12 +64,12 @@
                 0deg,
                 transparent,
                 transparent 19px,
-                rgba(216,30,6,0.05) 19px,
-                rgba(216,30,6,0.05) 20px
+                rgba(216,30,6,0.02) 19px,
+                rgba(216,30,6,0.02) 20px
             );
             background-size: 100% 20px;
             pointer-events: none;
-            animation: scanlines 28s linear infinite;
+            animation: scanlines 45s linear infinite;
             z-index: -1;
         }
 
@@ -122,12 +124,33 @@
             z-index: 2;
         }
 
+        /* 卡背加双线金框：外框 12px 处一道、内框 17px 处一道，
+           模拟传统卡牌/锦盒的双线边框。纯 CSS 伪元素，不加 DOM。 */
+        .card-back::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(250,221,173,0.38);
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .card-back::after {
+            content: "";
+            position: absolute;
+            inset: 17px;
+            border: 1px solid rgba(250,221,173,0.18);
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
         .card-front {
-            background: #fff;
+            background: #faf7f1;
             color: var(--text-color);
             transform: rotateY(180deg);
             z-index: 1;
-            background-image: radial-gradient(#f0f0f0 10%, transparent 10%);
+            background-image: radial-gradient(#eee8dd 10%, transparent 10%);
             background-size: 20px 20px;
         }
 
@@ -142,9 +165,9 @@
         .zgnb-text {
             font-size: 4rem;
             font-weight: 900;
-            letter-spacing: 5px;
+            letter-spacing: 8px;
             z-index: 1;
-            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+            text-shadow: 0 0 22px rgba(250,221,173,0.35), 2px 2px 0px rgba(0,0,0,0.25);
             font-family: 'Impact', sans-serif;
         }
 
@@ -187,26 +210,73 @@
             margin-top: 20px;
         }
 
+        /* 边框改成「金红渐变描边 + 内圈细红线」。
+           原来的 4px double 单色太像价签；渐变描边用 background-clip 叠两层实现
+           （padding-box 铺米白、border-box 铺渐变），内细线用 inset 阴影，
+           不需要额外元素，也不影响原有的 padding 和居中。 */
         .quote-container {
-            border: 4px double var(--primary-color);
+            border: 3px solid transparent;
             width: 100%;
             height: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 30px;
+            /* 上下留白加大：正文不再顶到卡边，一列也装不下那么多字，
+               长语录自然多分几列，视觉上比硬塞满一列更松。 */
+            padding: 52px 26px 86px;
             box-sizing: border-box;
             border-radius: 12px;
-            background: rgba(255,255,255,0.95);
+            background-image:
+                linear-gradient(#faf7f1, #faf7f1),
+                linear-gradient(135deg, #b31217 0%, #e52d27 55%, #d4a017 100%);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            box-shadow: inset 0 0 0 1px rgba(216,30,6,0.30);
             position: relative;
         }
 
+        /* 卡面正文：默认横排，就是最普通的现代阅读版式。
+           字体只写 font-family 引用本机已装字体，不嵌入字体文件，无版权问题。
+           宋体在 Windows 上只有 Regular，写 bold 会触发合成伪粗导致笔画发糊，
+           所以用 600 让衬线自身的骨架承担分量感。
+           字号只随屏幕宽度变，不随语录字数变 —— 同一屏上所有牌面字号一致。 */
         #quote-text {
-            font-size: 1.6rem;
-            line-height: 1.6;
-            font-weight: bold;
+            font-family: "Songti SC", "SimSun", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+            writing-mode: horizontal-tb;
+            text-orientation: mixed;
+            font-size: clamp(1.15rem, 4.8vw, 1.5rem);
+            line-height: 1.75;
+            letter-spacing: 1px;
+            font-weight: 600;
             text-align: center;
-            color: #222;
+            color: #241f1c;
+            max-height: 100%;
+            max-width: 100%;
+            padding: 0 6px;
+        }
+
+        /* 竖排模式：点上方「横/竖」按钮切换，国风签文。
+           writing-mode: vertical-rl = 从右往左排，传统中文阅读顺序；
+           text-orientation: upright = 汉字直立不倒转。
+           竖排只适合长句 —— 两句话的短语录会排成「一列长条 + 第二列一两个字」的孤列，
+           要治只能逐句手动分列，不划算，所以它退成可选项，默认不启用。 */
+        #quote-text.v-mode {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            /* 竖排下 line-height 管「列与列之间」的横向间距，
+               letter-spacing 管「一列里字与字之间」的上下间距。 */
+            line-height: 1.7;
+            letter-spacing: 0.24em;
+            padding: 0;
+        }
+
+        /* 换语录时淡入 + 上浮，0.2s，只作用在文字上，不干扰 0.8s 的翻牌动画 */
+        #quote-text.quote-enter {
+            animation: quoteIn 0.2s ease-out both;
+        }
+        @keyframes quoteIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
 
         .quote-decor {
@@ -255,6 +325,49 @@
         /* 左下角那半句：右上角那半句的镜像位 */
         .disclaimer-bl { top: auto; right: auto; bottom: 14px; left: 14px; }
 
+        /* 卡面印章：朱文（阳文）方章 —— 白底红字、红边框，压在正文下方正中，
+           相当于签文的落款。朱文比白文透，压在这张浅米色的卡面上不闷。
+           竖排正文从右往左读，印章收在底部正中，和左右两角的免责小字错开。
+           刻意转 -3deg，印章盖得略微歪一点才像真盖的，端正了反而像图标。 */
+        .seal {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            width: 46px;
+            height: 46px;
+            background: transparent;
+            color: #b31217;
+            border: 2px solid #b31217;
+            border-radius: 4px;
+            display: grid;
+            /* 传统方章是「右起竖读」：右上 → 右下 → 左上 → 左下。
+               视觉上要排成   合 知 / 一 行 ，
+               不是横读的     知 行 / 合 一 。
+               DOM 顺序照「知行合一」写不动，靠下面的 grid-area 摆位置，
+               这样复制出来的文字仍然是通顺的四个字。 */
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            place-items: center;
+            /* 边框吃掉 2px，内边距和字号跟着收一点，否则四格挤在一起 */
+            padding: 3px;
+            box-sizing: border-box;
+            font-family: "Kaiti SC", "KaiTi", "Songti SC", "SimSun", serif;
+            font-size: 14px;
+            line-height: 1;
+            font-weight: 700;
+            box-shadow: 0 2px 5px rgba(179,18,23,0.16);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* 四字的位置：右上 → 右下 → 左上 → 左下（右起竖读） */
+        .seal span:nth-child(1) { grid-area: 1 / 2; }  /* 知 · 右上 */
+        .seal span:nth-child(2) { grid-area: 2 / 2; }  /* 行 · 右下 */
+        .seal span:nth-child(3) { grid-area: 1 / 1; }  /* 合 · 左上 */
+        .seal span:nth-child(4) { grid-area: 2 / 1; }  /* 一 · 左下 */
+
         .btn-container {
             z-index: 10;
             display: flex;
@@ -298,6 +411,14 @@
             font-size: 1.2rem;
         }
 
+        /* 排版切换按钮：同行里只有它是汉字，用宋体压住字号，跟四个 emoji 对齐 */
+        .draw-btn.mode-btn {
+            flex: 0 0 46px;   /* 比图标按钮窄 4px，五个按钮在 320 宽的小屏上也不溢出 */
+            font-family: "Songti SC", "SimSun", "STSong", serif;
+            font-size: 1.15rem;
+            letter-spacing: 0;
+        }
+
         .draw-btn:active {
             transform: scale(0.95);
             box-shadow: 0 2px 5px rgba(216, 30, 6, 0.4);
@@ -307,8 +428,11 @@
             background: linear-gradient(to right, #555, #777);
         }
 
+        /* 验牌按钮：原来的蓝色 #0066cc 和红金主色打架，换暗金与卡背呼应。
+           阴影也要一起换，否则红色投影配金色按钮会很脏。 */
         .draw-btn.verify {
-            background: linear-gradient(to right, #0066cc, #3399ff);
+            background: linear-gradient(to right, #8a6a1f, #c9a227);
+            box-shadow: 0 5px 15px rgba(170, 135, 45, 0.38);
         }
 
         .draw-btn:disabled {
@@ -347,6 +471,8 @@
             text-align: center;
             color: var(--primary-color);
             margin-top: 0;
+            font-family: "Songti SC", "SimSun", "STSong", serif;
+            letter-spacing: 1px;
         }
 
         #quotes-list {
@@ -441,8 +567,21 @@
             top: 0;
             z-index: 3;
             margin: 0 -30px 0;
-            padding: 30px 30px 0;
+            padding: 34px 30px 0;
             background: #fff;
+            border-radius: 20px 20px 0 0;
+        }
+
+        /* 弹窗顶部红金渐变色条：给朴素的白底弹窗一点主色呼应。
+           贴在 sticky 区的顶边，随吸顶一起走，不会滚丢。 */
+        .modal-sticky::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #b31217 0%, #e52d27 45%, #d4a017 100%);
             border-radius: 20px 20px 0 0;
         }
 
@@ -545,7 +684,11 @@
         @media (max-height: 700px) {
             .scene { margin: 10px 0; } /* 小屏进一步压缩 margin */
             .zgnb-text { font-size: 3rem; }
-            #quote-text { font-size: 1.3rem; }
+            /* 小屏只整体收一号，不再按字数分档 */
+            #quote-text { font-size: clamp(1rem, 4.4vw, 1.3rem); }
+            /* 小屏卡本来就矮，上下留白按比例收一点，否则一列只剩十个字 */
+            .quote-container { padding: 38px 22px 74px; }
+            .seal { width: 40px; height: 40px; font-size: 12px; }
             .chart-icon { width: 130px; height: 110px; }
             .draw-btn { padding: 10px 0; font-size: 1rem; }
             .draw-btn.loading-text { font-size: 0.75rem; }
@@ -564,12 +707,14 @@
 <body>
     <div class="touch-tip" id="touchTip"></div>
 
-    <!-- 上方按钮组：锁、声音、播放、帮助 -->
+    <!-- 上方按钮组：锁、声音、播放、帮助、横竖排切换 -->
     <div class="btn-container">
         <button class="draw-btn lock-btn" id="lockBtn">🚫</button>
         <button class="draw-btn lock-btn" id="soundBtn">🔊</button>
         <button class="draw-btn lock-btn" id="playBtn">▶️</button>
         <button class="draw-btn lock-btn" id="helpBtn">❓</button>
+        <!-- 排版切换：按钮上显示的是「当前」排法，点一下换成另一种 -->
+        <button class="draw-btn lock-btn mode-btn" id="modeBtn" title="当前横排，点击切换竖排">横</button>
     </div>
 
     <div class="scene">
@@ -596,6 +741,8 @@
                     <!-- 免责小字：拆两半占对角，右上半句 + 左下下半句 -->
                     <div class="disclaimer">仅图一乐</div>
                     <div class="disclaimer disclaimer-bl">不构成任何建议</div>
+                    <!-- 落款印章：知行合一，白文方章 -->
+                    <div class="seal"><span>知</span><span>行</span><span>合</span><span>一</span></div>
                 </div>
             </div>
         </div>
@@ -638,6 +785,7 @@
                 <p>🔹 <strong>抽牌</strong>：点击卡牌本身或【抽牌】按钮，卡牌 3D 翻转随机显示语录，重复点击可换新；</p>
                 <p>🔹 <strong>触控解锁</strong>：点【🚫】按钮变【✋】，卡牌可点击抽牌，复点恢复锁定（仅按钮可抽）；</p>
                 <p>🔹 <strong>声音开关</strong>：点【🔊/🔇】切换抽牌是否自动播放对应音频（默认开）；</p>
+                <p>🔹 <strong>横竖排</strong>：点【横/竖】切换卡面正文排法，横排是普通阅读版式（默认），竖排是国风签文；</p>
                 <p>🔹 <strong>播放当前</strong>：点【▶️】随时播放当前卡牌语录的音频（不受声音开关影响）；</p>
                 <p>🔹 <strong>重置</strong>：点击【重置】，卡牌翻回背面，恢复初始 “点击抽取语录卡牌” 状态；</p>
                 <p>🔹 <strong>验牌</strong>：点【验牌】弹出语录列表，顶部「序号 / 查看 / 播放 / 语录」表头会吸顶，滚动时一直看得到列名；点左侧【🔍】把该语录翻到卡牌并关列表，点【▶️】播放对应音频；</p>
@@ -710,12 +858,33 @@
             {text: "就是你能赚多少钱不知道，没人知道，但是你能亏多少钱，那一定是你自己能决定的", code: "M54"},
             {text: "留得青山在，一定有下一个小米", code: "M55"},
             {text: "不要抱有偏见", code: "M56"},
-            {text: "散户最重要的是心态，是不要和这个市场杠，要从自身找原因", code: "M57"}
+            {text: "散户最重要的是心态，是不要和这个市场杠，要从自身找原因", code: "M57"},
+            {text: "第一，不要抱怨市场，从自身上找原因；第二，不要对市场问为什么", code: "M58"},
+            {text: "因为咱们在市场里边是要饭的，人不给你不能抢", code: "M59"},
+            {text: "筹码都在你手里的时候，那就都得是利空，你兜里都是钱的时候，那就全是利好", code: "M60"},
+            {text: "不要盲目乐观，也不要说孤注一掷哎我卧槽他冲了", code: "M61"},
+            {text: "就比如说你赌，第一次赌输了，不用着急，还有第二次，还有第三次，但是你要带好 tao，你就能够一直不下桌，能明白吗？", code: "M62"},
+            {text: "徐徐展开，不用着急，完全不用着急。", code: "M63"},
+            {text: "价格低的时候，一定都是利空，一定是人家要你筹码的时候。价格高的时候，一定都是利好，就是让你花钱买筹码的时候。", code: "M64"},
+            {text: "这个市场从来都是锦上添花，没有人会雪中送炭。而你要能赚钱的话，能赚大钱的话，一定要是在雪中送炭时候去赚。", code: "M65"}
         ];
 
         // 以下 script 内容与原文件完全一致，未作任何改动
         const card = document.getElementById('card');
         const quoteText = document.getElementById('quote-text');
+
+        // 按字数给卡面正文分档设字号，并触发一次淡入上浮。
+        // 分档阈值按现有 66 条语录的实际字数分布定（最短 4 字、最长 56 字、中位 14 字）：
+        // 16 字内最舒展，17-28 / 29-42 / 42 以上逐级收字号，免得长句把卡面撑爆。
+        // 换语录时触发淡入上浮。字号交给 CSS 的 clamp() 统一处理，
+        // 不再按字数分档 —— 同一屏上所有牌面字号一致，长句靠自动换列。
+        function styleQuote(animate = true) {
+            quoteText.classList.remove('quote-enter');
+            if (animate) {
+                void quoteText.offsetWidth;   // 强制回流，否则同一个动画类重复加不会重播
+                quoteText.classList.add('quote-enter');
+            }
+        }
         const drawBtn = document.getElementById('drawBtn');
         const resetBtn = document.getElementById('resetBtn');
         const verifyBtn = document.getElementById('verifyBtn');
@@ -728,6 +897,7 @@
         const playBtn = document.getElementById('playBtn');
         const helpBtn = document.getElementById('helpBtn');
         const helpModal = document.getElementById('help-modal');
+        const modeBtn = document.getElementById('modeBtn');
         const closeHelp = document.getElementById('close-help');
         const touchTip = document.getElementById('touchTip');
 
@@ -950,6 +1120,7 @@
                 const reveal = () => {
                     flipTimer = null;
                     quoteText.textContent = selectedText;
+                    styleQuote();
                     currentCode = selectedCode;
                     if (soundEnabled) playAudio(currentCode, primed);
                     card.classList.add('is-flipped');
@@ -1008,6 +1179,18 @@
             }
         });
 
+        // 横竖排切换：默认横排，点一下变竖排（国风签文），再点回去。
+        // 只加一个 class，字号和字距都在 CSS 里各管各的，不重排 DOM。
+        modeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const toVertical = !quoteText.classList.contains('v-mode');
+            quoteText.classList.toggle('v-mode', toVertical);
+            modeBtn.textContent = toVertical ? '竖' : '横';
+            modeBtn.title = toVertical ? '当前竖排，点击切回横排' : '当前横排，点击切换竖排';
+            styleQuote(true);
+            showTip(toVertical ? '已切换为竖排' : '已切换为横排');
+        });
+
         // 抽牌：避开当前这一张，不然点下去文字没变，像没反应
         function pickQuote() {
             if (quotes.length <= 1) return quotes[0];
@@ -1037,6 +1220,7 @@
             const reveal = () => {
                 flipTimer = null;
                 quoteText.textContent = selected.text;
+                styleQuote();
                 currentCode = selected.code;
                 if (soundEnabled) playAudio(currentCode, primed);
                 card.classList.add('is-flipped');
@@ -1078,6 +1262,7 @@
             isFlipped = false;
             currentCode = null;
             quoteText.innerHTML = "点击抽取<br>今日交易心法";   // 与初始文案保持一致
+            styleQuote(false);   // 重置不播淡入动画，只校正字号档位
             drawBtn.textContent = "抽牌";
             drawBtn.classList.remove('loading-text');
             drawBtn.disabled = false;
