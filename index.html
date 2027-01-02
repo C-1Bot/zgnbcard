@@ -13,15 +13,28 @@
             --paper: #f9f5ec;
             --ink: #241e1a;
 
-            /* 留出顶部工具栏 + 两行场景胶囊 + 底部按钮的完整高度空间，避免短屏溢出 */
-            --safe-h: calc(100vh - 266px);
-            --card-height: clamp(246px, min(128vw, 520px, var(--safe-h)), 520px);
-            --card-width: min(86vw, 336px, calc(var(--card-height) * 0.625));
+            /* v1.50：签池折叠进顶部工具栏下拉，整行释放高度，卡牌更舒展大气 */
+            --safe-h: calc(100vh - 158px);
+            --card-height: clamp(320px, min(138vw, 560px, var(--safe-h)), 560px);
+            --card-width: min(88vw, 360px, calc(var(--card-height) * 0.66));
         }
 
         @supports (height: 100dvh) {
             :root {
-                --safe-h: calc(100dvh - 266px);
+                --safe-h: calc(100dvh - 158px);
+            }
+        }
+
+        @media (max-width: 520px) {
+            :root {
+                --safe-h: calc(100vh - 144px);
+                --card-height: clamp(340px, min(142vw, 560px, var(--safe-h)), 560px);
+                --card-width: min(91vw, 386px, calc(var(--card-height) * 0.72));
+            }
+            @supports (height: 100dvh) {
+                :root {
+                    --safe-h: calc(100dvh - 144px);
+                }
             }
         }
 
@@ -141,12 +154,6 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .tool-glyph {
-            font-family: "Songti SC", "STSong", "SimSun", serif;
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1;
-        }
         .tool-label {
             font-size: 10px;
             letter-spacing: 0.4px;
@@ -180,53 +187,101 @@
             to   { transform: scaleY(1); opacity: 1; }
         }
 
-        /* ============ 玩法模式 / 心态场景胶囊区（2+4 网格，全部直显不隐藏） ============ */
-        .mode-strip {
+        /* ============ 顶部工具栏外容器 + 签池下拉浮层 ============ */
+        .toolbar-wrap {
             position: relative;
-            z-index: 10;
+            z-index: 30;
             width: var(--card-width);
-            margin-top: 8px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
         }
-
-        .mode-pill {
+        .toolbar-wrap .toolbar {
+            width: 100%;
+        }
+        .pool-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            z-index: 40;
+            padding: 10px;
+            border-radius: 16px;
+            background: rgba(24, 20, 19, 0.96);
+            border: 1px solid rgba(245, 216, 158, 0.28);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.98);
+            transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
+            pointer-events: none;
+        }
+        .pool-menu.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .pool-menu-head {
+            font-size: 11px;
+            color: rgba(245, 216, 158, 0.62);
+            letter-spacing: 0.12em;
+            margin: 0 2px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pool-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+        .pool-opt {
             appearance: none;
             border: 1px solid rgba(245, 216, 158, 0.18);
-            background: rgba(255, 255, 255, 0.04);
-            color: rgba(239, 233, 224, 0.76);
-            font-size: 11px;
-            letter-spacing: 0.04em;
-            padding: 5px 4px;
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.045);
+            color: rgba(239, 233, 224, 0.86);
+            border-radius: 11px;
+            padding: 9px 10px;
             cursor: pointer;
-            white-space: nowrap;
-            text-align: center;
-            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 12.5px;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
         }
-        .mode-pill.pill-main {
-            grid-column: span 2;
-            font-size: 11.5px;
-            padding: 5.5px 8px;
-        }
-        .mode-pill:hover {
+        .pool-opt:hover {
+            background: rgba(245, 216, 158, 0.1);
             border-color: rgba(245, 216, 158, 0.38);
             color: var(--gold);
         }
-        .mode-pill:active { transform: scale(0.95); }
-        .mode-pill.is-active {
-            background: linear-gradient(135deg, rgba(184, 21, 18, 0.85), rgba(217, 66, 40, 0.8));
-            border-color: rgba(245, 216, 158, 0.5);
-            color: #fff8ea;
-            font-weight: 600;
-            box-shadow: 0 3px 12px rgba(200, 29, 24, 0.32);
+        .pool-opt:active { transform: scale(0.96); }
+        .pool-opt.is-full { grid-column: span 2; }
+        .pool-opt-sub {
+            font-size: 10.5px;
+            opacity: 0.65;
+            white-space: nowrap;
         }
-        .mode-pill.pill-daily.is-active {
-            background: linear-gradient(135deg, #8b661d, #c99d36);
+        .pool-opt.is-active {
+            background: linear-gradient(135deg, rgba(184, 21, 18, 0.88), rgba(217, 66, 40, 0.82));
+            border-color: rgba(245, 216, 158, 0.58);
             color: #fffaf0;
-            box-shadow: 0 3px 12px rgba(198, 156, 52, 0.35);
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(200, 29, 24, 0.32);
         }
+        .pool-opt.opt-daily.is-active,
+        .pool-opt.opt-new.is-active {
+            background: linear-gradient(135deg, #8b661d, #cfa036);
+            color: #fffdf5;
+            box-shadow: 0 4px 14px rgba(198, 156, 52, 0.35);
+        }
+        .pool-caret {
+            display: inline-block;
+            margin-left: 1px;
+            font-size: 9px;
+            transition: transform 0.18s ease;
+        }
+        .tool-btn.is-menu-open .pool-caret { transform: rotate(180deg); }
 
         /* ============ 卡牌舞台 ============ */
         .scene {
@@ -543,37 +598,23 @@
         #quote-text {
             margin: 0;
             font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
-            writing-mode: horizontal-tb;
-            text-orientation: mixed;
-            font-size: clamp(1.1rem, 4.5vw, 1.4rem);
-            line-height: 1.8;
-            letter-spacing: 0.06em;
+            font-size: clamp(1.14rem, 4.6vw, 1.44rem);
+            line-height: 1.72;
+            letter-spacing: 0.05em;
             font-weight: 600;
             text-align: center;
-            text-wrap: balance;
             color: var(--ink);
             max-width: 100%;
             max-height: 100%;
             padding: 0 4px;
-            word-break: keep-all;
+            word-break: normal;
+            line-break: strict;
             overflow-wrap: break-word;
         }
         #quote-text.len-short { font-size: clamp(1.26rem, 5.2vw, 1.64rem); letter-spacing: 0.1em; }
         #quote-text.len-long  { font-size: clamp(1rem, 3.95vw, 1.24rem); line-height: 1.7; }
         #quote-text.len-xl    { font-size: clamp(0.92rem, 3.55vw, 1.12rem); line-height: 1.64; }
 
-        #quote-text.v-mode {
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            text-align: left;
-            text-wrap: normal;
-            line-height: 1.7;
-            letter-spacing: 0.17em;
-            padding: 2px 0;
-        }
-        #quote-text.v-mode.len-short { font-size: clamp(1.28rem, 5.2vw, 1.66rem); letter-spacing: 0.25em; }
-        #quote-text.v-mode.len-long  { font-size: clamp(0.94rem, 3.6vw, 1.14rem); line-height: 1.56; letter-spacing: 0.12em; }
-        #quote-text.v-mode.len-xl    { font-size: clamp(0.84rem, 3.2vw, 1.02rem); line-height: 1.48; letter-spacing: 0.08em; }
 
         #quote-text.quote-enter { animation: quoteIn 0.26s ease-out both; }
         @keyframes quoteIn {
@@ -583,17 +624,17 @@
 
         .card-voice-wave {
             position: absolute;
-            bottom: 66px;
+            bottom: 62px;
             left: 50%;
             transform: translateX(-50%);
             display: inline-flex;
             align-items: flex-end;
             gap: 3px;
-            height: 11px;
+            height: 12px;
             opacity: 0;
             transition: opacity 0.25s ease;
             pointer-events: none;
-            z-index: 2;
+            z-index: 5;
         }
         .card-voice-wave.is-playing { opacity: 0.78; }
         .card-voice-wave i {
@@ -677,29 +718,38 @@
         .btn-card-fav { left: 14px; }
         .btn-card-save { right: 14px; }
 
-        /* ============ 电台连播迷你浮条 ============ */
+        /* ============ 电台连播迷你浮条（单行不换行：状态 + 随机/顺序 + 暂停/继续 + 下一条 + 停止） ============ */
         .radio-bar {
             display: none;
             position: relative;
             z-index: 10;
             width: var(--card-width);
             margin-bottom: 8px;
-            padding: 6px 12px;
+            padding: 5px 9px 5px 11px;
             border-radius: 999px;
             background: rgba(185, 24, 20, 0.24);
             border: 1px solid rgba(245, 216, 158, 0.32);
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 12px;
+            flex-wrap: nowrap;
+            gap: 6px;
+            font-size: 11.5px;
             color: #fbe6be;
         }
         .radio-bar.is-on { display: flex; }
         .radio-bar-left {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
+            flex: 1;
             min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        #radioStatus {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .radio-dot {
             width: 7px;
@@ -710,23 +760,65 @@
             animation: dotBlink 1.1s ease-in-out infinite alternate;
             flex-shrink: 0;
         }
+        .radio-bar.is-paused .radio-dot {
+            background: #d9aa4b;
+            box-shadow: none;
+            animation: none;
+            opacity: 0.75;
+        }
         @keyframes dotBlink {
             from { opacity: 0.4; transform: scale(0.85); }
             to { opacity: 1; transform: scale(1.15); }
         }
         .radio-actions {
             display: inline-flex;
-            gap: 6px;
+            align-items: center;
+            gap: 5px;
             flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .radio-icon-btn {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 1px solid rgba(245, 216, 158, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fbe6be;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        }
+        .radio-icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        .radio-icon-btn:active { transform: scale(0.92); }
+        .radio-icon-btn.is-active {
+            background: rgba(217, 170, 75, 0.28);
+            border-color: rgba(245, 216, 158, 0.62);
+            color: #fff6dc;
+        }
+        .radio-icon-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
         .radio-mini-btn {
             border: 1px solid rgba(245, 216, 158, 0.3);
             background: rgba(255, 255, 255, 0.08);
             color: #fbe6be;
             border-radius: 999px;
-            padding: 3px 9px;
+            padding: 3px 8px;
             font-size: 11px;
+            line-height: 1.35;
+            white-space: nowrap;
             cursor: pointer;
+            flex-shrink: 0;
         }
         .radio-mini-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
@@ -1194,48 +1286,256 @@
             .action-btn { padding: 9px 8px; font-size: 0.92rem; }
             .page-footer { margin-top: 6px; }
         }
+
+        /* ============ v1.50 双层长原话卡面（主金句 + 实时滚动原话 → 播完小字全文） ============ */
+        .quote-stage.is-dual {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+        }
+        .quote-stage.is-dual #quote-text {
+            font-size: clamp(1.06rem, 4.3vw, 1.3rem);
+            line-height: 1.56;
+            max-height: none;
+            flex-shrink: 0;
+        }
+        .sub-divider {
+            display: none;
+            width: 34px;
+            height: 1.5px;
+            margin: 11px auto 9px;
+            background: linear-gradient(90deg, transparent, rgba(176, 21, 24, 0.42), transparent);
+            flex-shrink: 0;
+        }
+        .quote-stage.is-dual .sub-divider { display: block; }
+        .card-front.is-rare .sub-divider {
+            background: linear-gradient(90deg, transparent, rgba(245, 216, 158, 0.55), transparent);
+        }
+
+        .voice-sub-box {
+            display: none;
+            width: 100%;
+            min-height: 0;
+            flex: 0 1 auto;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 6;
+            pointer-events: auto;
+        }
+        .quote-stage.is-dual .voice-sub-box { display: flex; }
+
+        .sub-status {
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            color: rgba(143, 15, 19, 0.55);
+            margin-bottom: 6px;
+            user-select: none;
+        }
+        .card-front.is-rare .sub-status { color: rgba(245, 216, 158, 0.62); }
+
+        /* 播放中：歌词式实时高亮滚动视口 */
+        .sub-lyric-viewport {
+            display: none;
+            width: 100%;
+            height: 82px;
+            overflow: hidden;
+            position: relative;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+        }
+        .voice-sub-box.is-scrolling .sub-lyric-viewport { display: block; }
+
+        .sub-lyric-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 28px 4px;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .sub-lyric-line {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.82rem;
+            line-height: 1.46;
+            text-align: center;
+            color: rgba(36, 30, 26, 0.34);
+            transition: color 0.24s ease, transform 0.24s ease;
+            transform: scale(0.95);
+        }
+        .sub-lyric-line.is-current {
+            color: #241e1a;
+            font-weight: 600;
+            transform: scale(1.02);
+        }
+        .card-front.is-rare .sub-lyric-line { color: rgba(250, 228, 180, 0.35); }
+        .card-front.is-rare .sub-lyric-line.is-current { color: #fff2cc; }
+
+        /* 播完 / 静音：平滑展示小字完整原话（独立垂直滚动，锁定态也完全不冲突！） */
+        .sub-full-wrap {
+            display: none;
+            width: 100%;
+            max-height: 188px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+            -webkit-user-select: text;
+            user-select: text;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: rgba(143, 15, 19, 0.042);
+            border: 1px solid rgba(143, 15, 19, 0.1);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(143, 15, 19, 0.25) transparent;
+            cursor: default;
+            animation: subFadeIn 0.35s ease both;
+        }
+        .sub-full-wrap::-webkit-scrollbar { width: 3px; }
+        .sub-full-wrap::-webkit-scrollbar-thumb {
+            background: rgba(143, 15, 19, 0.25);
+            border-radius: 99px;
+        }
+        .sub-full-wrap::-webkit-scrollbar-track { background: transparent; }
+
+        .voice-sub-box.is-summary .sub-full-wrap { display: block; }
+        .card-front.is-rare .sub-full-wrap {
+            background: rgba(245, 216, 158, 0.06);
+            border-color: rgba(245, 216, 158, 0.18);
+            scrollbar-color: rgba(245, 216, 158, 0.32) transparent;
+        }
+        .sub-full-text {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.77rem;
+            line-height: 1.66;
+            letter-spacing: 0.02em;
+            color: rgba(36, 30, 26, 0.76);
+            text-align: justify;
+            text-align-last: center;
+            word-break: normal;
+            line-break: strict;
+        }
+        .card-front.is-rare .sub-full-text { color: rgba(250, 228, 180, 0.8); }
+
+        @keyframes subFadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 手机端深度减挤优化 */
+        @media (max-width: 520px) {
+            body { padding: max(6px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom)); }
+            .toolbar { padding: 4px; gap: 4px; border-radius: 13px; }
+            .tool-btn { padding: 4px 2px 3px; gap: 2px; }
+            .tool-icon { width: 16px; height: 16px; }
+            .tool-icon svg { width: 15px; height: 15px; }
+            .tool-label { font-size: 9.5px; }
+            .scene { margin: 9px 0 10px; }
+            .card-face { padding: 12px; }
+            .quote-container { padding: 38px 18px 66px; }
+            .sign-tag { top: 11px; font-size: 10.5px; }
+            .quote-decor { font-size: 2.3rem; }
+            .quote-top { top: 8px; left: 10px; }
+            .quote-bottom { bottom: 8px; right: 10px; }
+            .seal { width: 35px; height: 35px; font-size: 11px; bottom: 12px; }
+            .card-voice-wave { bottom: 53px; }
+            .card-corner-btn { bottom: 13px; }
+            .action-btn { padding: 10px 8px; font-size: 0.94rem; }
+            .page-footer { margin-top: 5px; font-size: 10.5px; }
+            .sub-full-wrap { max-height: 170px; }
+        }
+        @media (max-width: 430px) {
+            .card-corner-btn {
+                width: 32px;
+                height: 32px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 50%;
+            }
+            .card-corner-btn span { display: none; }
+            .card-corner-btn svg { width: 14px; height: 14px; }
+        }
+        .preview-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(217, 170, 75, 0.22);
+            color: #9b6c16;
+            font-size: 10px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
     <div class="touch-tip" id="touchTip" role="status" aria-live="polite"></div>
 
-    <!-- 顶部暗金毛玻璃工具栏 -->
-    <div class="toolbar" role="toolbar" aria-label="功能栏">
-        <button class="tool-btn" id="lockBtn" type="button" title="当前已锁定卡牌点击，点击解锁" aria-label="切换卡牌点击锁定">
-            <span class="tool-icon" id="lockIcon"></span>
-            <span class="tool-label" id="lockLabel">已锁定</span>
-        </button>
-        <button class="tool-btn is-active" id="soundBtn" type="button" title="抽牌自动播放语音（点击静音）" aria-label="切换抽牌语音开关">
-            <span class="tool-icon" id="soundIcon"></span>
-            <span class="tool-label" id="soundLabel">有声</span>
-        </button>
-        <button class="tool-btn" id="playBtn" type="button" title="播放或暂停当前语录语音" aria-label="播放或暂停当前语录语音">
-            <span class="tool-icon">
-                <svg class="play-svg" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>
-                <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-            </span>
-            <span class="tool-label" id="playLabel">朗读</span>
-        </button>
-        <button class="tool-btn" id="modeBtn" type="button" title="当前横排，点击切换竖排" aria-label="切换横竖排版">
-            <span class="tool-icon"><span class="tool-glyph" id="modeGlyph">横</span></span>
-            <span class="tool-label" id="modeLabel">横排</span>
-        </button>
-        <button class="tool-btn" id="helpBtn" type="button" title="查看使用说明" aria-label="打开使用说明">
-            <span class="tool-icon">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
-            </span>
-            <span class="tool-label">说明</span>
-        </button>
-    </div>
+    <!-- 顶部暗金毛玻璃工具栏（v1.50：原横竖排位升级为「签池下拉切换」，彻底释放第二行空间） -->
+    <div class="toolbar-wrap" id="toolbarWrap">
+        <div class="toolbar" role="toolbar" aria-label="功能栏">
+            <button class="tool-btn" id="lockBtn" type="button" title="当前已锁定卡牌点击，点击解锁" aria-label="切换卡牌点击锁定">
+                <span class="tool-icon" id="lockIcon"></span>
+                <span class="tool-label" id="lockLabel">已锁定</span>
+            </button>
+            <button class="tool-btn is-active" id="soundBtn" type="button" title="抽牌自动播放语音（点击静音）" aria-label="切换抽牌语音开关">
+                <span class="tool-icon" id="soundIcon"></span>
+                <span class="tool-label" id="soundLabel">有声</span>
+            </button>
+            <button class="tool-btn" id="playBtn" type="button" title="播放或暂停当前语录语音" aria-label="播放或暂停当前语录语音">
+                <span class="tool-icon">
+                    <svg class="play-svg" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>
+                    <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                </span>
+                <span class="tool-label" id="playLabel">朗读</span>
+            </button>
+            <button class="tool-btn is-active" id="poolBtn" type="button" title="点击展开切换抽签语录池" aria-label="切换语录池" aria-expanded="false">
+                <span class="tool-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><rect x="3" y="16" width="12" height="4" rx="1.5"/></svg>
+                </span>
+                <span class="tool-label"><span id="poolLabel">盲抽</span><i class="pool-caret">▾</i></span>
+            </button>
+            <button class="tool-btn" id="helpBtn" type="button" title="查看使用说明" aria-label="打开使用说明">
+                <span class="tool-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+                </span>
+                <span class="tool-label">说明</span>
+            </button>
+        </div>
 
-    <!-- 玩法模式与心态场景胶囊区（第一行：抽法；第二行：四种心态直抽） -->
-    <div class="mode-strip" id="modeStrip" role="tablist" aria-label="抽签模式">
-        <button class="mode-pill pill-main is-active" data-mode="all" type="button">随手盲抽</button>
-        <button class="mode-pill pill-main pill-daily" data-mode="daily" type="button">今日一签</button>
-        <button class="mode-pill" data-mode="calm" type="button">防上头</button>
-        <button class="mode-pill" data-mode="hold" type="button">抗煎熬</button>
-        <button class="mode-pill" data-mode="warn" type="button">防飘了</button>
-        <button class="mode-pill" data-mode="tao" type="button">悟道</button>
+        <!-- 签池 / 心态下拉切换浮层（电脑单击直选，手机拇指顺手点） -->
+        <div class="pool-menu" id="poolMenu" role="menu" aria-label="选择语录池">
+            <div class="pool-menu-head">
+                <span>选择抽签语录池</span>
+                <span id="poolTotalHint">共 102 签</span>
+            </div>
+            <div class="pool-grid" id="poolGrid">
+                <button class="pool-opt is-full is-active" data-mode="all" type="button">
+                    <span>随手盲抽（全部签池）</span><span class="pool-opt-sub" id="cnt-all">102 签</span>
+                </button>
+                <button class="pool-opt opt-new" data-mode="new" type="button">
+                    <span>✨ 新增心法</span><span class="pool-opt-sub" id="cnt-new">36 签</span>
+                </button>
+                <button class="pool-opt opt-daily" data-mode="daily" type="button">
+                    <span>今日一签</span><span class="pool-opt-sub">每日专属</span>
+                </button>
+                <button class="pool-opt" data-mode="calm" type="button">
+                    <span>防上头</span><span class="pool-opt-sub" id="cnt-calm"></span>
+                </button>
+                <button class="pool-opt" data-mode="hold" type="button">
+                    <span>抗煎熬</span><span class="pool-opt-sub" id="cnt-hold"></span>
+                </button>
+                <button class="pool-opt" data-mode="warn" type="button">
+                    <span>防飘了</span><span class="pool-opt-sub" id="cnt-warn"></span>
+                </button>
+                <button class="pool-opt" data-mode="tao" type="button">
+                    <span>悟道</span><span class="pool-opt-sub" id="cnt-tao"></span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- 卡牌主舞台 -->
@@ -1268,8 +1568,18 @@
                     <div class="quote-container">
                         <div class="sign-tag" id="signTag">心法签</div>
                         <div class="quote-decor quote-top" aria-hidden="true">“</div>
-                        <div class="quote-stage">
+                        <div class="quote-stage" id="quoteStage">
                             <p id="quote-text">点击抽取<br>今日交易心法</p>
+                            <div class="sub-divider" aria-hidden="true"></div>
+                            <div class="voice-sub-box" id="voiceSubBox">
+                                <div class="sub-status" id="subStatus">原声同步中</div>
+                                <div class="sub-lyric-viewport" id="subLyricViewport">
+                                    <div class="sub-lyric-track" id="subLyricTrack"></div>
+                                </div>
+                                <div class="sub-full-wrap" id="subFullWrap">
+                                    <p class="sub-full-text" id="subFullText"></p>
+                                </div>
+                            </div>
                         </div>
                         <div class="quote-decor quote-bottom" aria-hidden="true">“</div>
 
@@ -1296,12 +1606,14 @@
         </div>
     </div>
 
-    <!-- 电台连播状态条 -->
+    <!-- 电台连播状态条（单行布局：随机/顺序 + 暂停/继续 + 下一条 + 停止） -->
     <div class="radio-bar" id="radioBar">
-        <span class="radio-bar-left"><i class="radio-dot"></i><span id="radioStatus">电台连播中…</span></span>
+        <span class="radio-bar-left"><i class="radio-dot"></i><span id="radioStatus">电台连播中</span></span>
         <span class="radio-actions">
+            <button type="button" class="radio-icon-btn" id="radioOrderBtn" title="当前：随机连播（点击切顺序）" aria-label="切换随机或顺序播放"></button>
+            <button type="button" class="radio-icon-btn" id="radioPauseBtn" title="暂停电台" aria-label="暂停或继续电台播放"></button>
             <button type="button" class="radio-mini-btn" id="radioNextBtn">下一条</button>
-            <button type="button" class="radio-mini-btn" id="radioStopBtn">停止</button>
+            <button type="button" class="radio-mini-btn" id="radioStopBtn">退出</button>
         </span>
     </div>
 
@@ -1326,8 +1638,8 @@
                 <div class="dex-stats">
                     <div class="dex-progress-wrap">
                         <div class="dex-progress-text">
-                            <span id="dexCountText">已集 0 / 66 签</span>
-                            <span id="rareCountText">黑金典藏 0 / 8</span>
+                            <span id="dexCountText">已集 0 / 102 签</span>
+                            <span id="rareCountText">黑金典藏 0 / 12</span>
                         </div>
                         <div class="dex-progress-track">
                             <div class="dex-progress-fill" id="dexProgressFill"></div>
@@ -1338,6 +1650,7 @@
 
                 <div class="dex-filters" id="dexFilters">
                     <button type="button" class="filter-chip is-active" data-filter="all">全部</button>
+                    <button type="button" class="filter-chip" data-filter="new">✨ 新增</button>
                     <button type="button" class="filter-chip" data-filter="got">已集</button>
                     <button type="button" class="filter-chip" data-filter="unseen">未集</button>
                     <button type="button" class="filter-chip" data-filter="fav">★ 锦囊</button>
@@ -1347,7 +1660,7 @@
                 <div class="search-bar">
                     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
                     <input type="text" id="quoteSearch" placeholder="搜索语录关键词..." autocomplete="off">
-                    <span class="search-count" id="searchCount">共 66 条</span>
+                    <span class="search-count" id="searchCount">共 102 条</span>
                     <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索">×</button>
                 </div>
 
@@ -1394,13 +1707,13 @@
                 </div>
             </div>
             <div class="help-content">
-                <p><strong>随手盲抽（洗牌袋）</strong>：一轮 66 签不重复，抽完自动重洗；解锁触控后支持点卡牌或左右滑动切牌，桌面端可按空格键抽牌。</p>
-                <p><strong>今日一签</strong>：切换上方【今日一签】，每天锁定一张当日专属盘前心法，次日零点自动刷新。</p>
-                <p><strong>对症抽签</strong>：点选上方【防上头 / 抗煎熬 / 防飘了 / 悟道】，按当下心态定向抽取对应心法。</p>
-                <p><strong>黑金典藏彩蛋</strong>：精选 8 条镇店金句，抽签时有小概率触发黑底烫金稀有卡面与扫光特效（全部使用正式版原声）。</p>
-                <p><strong>图鉴与锦囊</strong>：自动在本地记录 66 签收集进度，可开启【迷雾模式】体验解锁乐趣，也可将常用心法点星收入【★ 锦囊】。</p>
-                <p><strong>电台连播</strong>：在【图鉴】里点击「电台连播」，即可连续播放原声并同步翻牌展示。</p>
-                <p><strong>一键存图</strong>：翻开牌面后点右下角【存图】，纯本地生成高清宣纸/黑金金句卡。</p>
+                <p><strong>随手盲抽（洗牌袋）</strong>：一轮 102 签不重复，抽完自动重洗；解锁触控后支持点卡牌或左右滑动切牌，桌面端可按空格键抽牌。</p>
+                <p><strong>签池切换</strong>：点顶部【盲抽▾】下拉菜单，可一键切换【全部签池 / ✨ 新增心法 / 今日一签】或【防上头 / 抗煎熬 / 防飘了 / 悟道】四种心态对症抽签。</p>
+                <p><strong>原声同步字幕</strong>：新增 36 条长原声心法签采用「大字主金句 + 实时滚动原话」双层排版，播完或暂停时平滑展示完整原话（支持独立上下滑读，不与锁定防误触冲突）。</p>
+                <p><strong>黑金典藏彩蛋</strong>：精选 12 条镇店金句（原版 8 条 + 新增 4 条），抽签时有小概率触发黑底烫金稀有卡面与扫光特效，且优先解锁尚未集齐的黑金签。</p>
+                <p><strong>图鉴与锦囊</strong>：自动在本地记录 102 签收集进度，支持关键词搜索（含完整原话）、按【✨ 新增 / 已集 / 未集 / ★ 锦囊】筛选及【迷雾模式】。</p>
+                <p><strong>电台连播</strong>：在【图鉴】里点击「电台连播」即可连续播报并同步翻牌，支持【随机 / 顺序】切换、【暂停 / 续播】（与顶部朗读钮同步）及随时【退出】。</p>
+                <p><strong>一键存图</strong>：翻开牌面后点右下角【存图】，纯本地生成高清宣纸/黑金金句卡 PNG。</p>
                 <p class="note">所有进度与收藏均保存在本机浏览器本地，无需账号、无数据上传。<br>本网页内容仅图一乐，不构成任何投资建议；语录若与 Z 哥表述冲突，以 Z 哥所述为准，录入错误由 C-1Bot 负责。<br>感谢 ZG @zettaranc</p>
             </div>
             <button class="modal-close-bottom" id="close-help" type="button">关闭</button>
@@ -1475,15 +1788,53 @@
             {text: "就比如说你赌，第一次赌输了，不用着急，还有第二次，还有第三次，但是你要带好 tao，你就能够一直不下桌，能明白吗？", code: "M62", tags: ["hold", "warn"]},
             {text: "徐徐展开，不用着急，完全不用着急。", code: "M63", tags: ["calm", "hold"]},
             {text: "价格低的时候，一定都是利空，一定是人家要你筹码的时候。价格高的时候，一定都是利好，就是让你花钱买筹码的时候。", code: "M64", tags: ["hold", "warn"]},
-            {text: "这个市场从来都是锦上添花，没有人会雪中送炭。而你要能赚钱的话，能赚大钱的话，一定要是在雪中送炭时候去赚。", code: "M65", tags: ["hold", "tao"]}
+            {text: "这个市场从来都是锦上添花，没有人会雪中送炭。而你要能赚钱的话，能赚大钱的话，一定要是在雪中送炭时候去赚。", code: "M65", tags: ["hold", "tao"]},
+            // ===== v1.50 定稿新增 36 条会员直播心法（M66~M101，含双层文案与毫秒字幕） =====
+            {"text": "配置别单吊，任何一个板块都不值得单吊", "code": "M66", "origSeq": 3, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "配置说了无数遍了，配置还是配置，配置别单吊，任何一个板块都不值得单吊，明白吗？很简单的道理。", "cues": [{"t": 0.35, "s": "然后配置说了无数遍了，"}, {"t": 3.59, "s": "配置还是他妈的配置，"}, {"t": 6.54, "s": "配置别单吊，"}, {"t": 8.31, "s": "任何一个板块都不值得单吊，明白吗？"}, {"t": 13.32, "s": "很简单的道理。"}]},
+            {"text": "赚小钱靠盈亏比，赚大钱要有更大的碗", "code": "M67", "origSeq": 5, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "赚小钱，忍受亏损的幅度跟时间就要极小，打出盈亏比；赚大钱，就要在大的逻辑、大的趋势、大的方向上确保不错的情况下，你要有更大的碗，去接受更大的回撤，以及坚定更强的信仰。", "cues": [{"t": 0.35, "s": "赚小钱忍受亏损的幅度跟时间就要极小，"}, {"t": 6.83, "s": "打出盈亏比。"}, {"t": 8.99, "s": "赚大钱就要在大的逻辑、"}, {"t": 11.57, "s": "大的趋势、大的方向上确保不错的情况下。"}, {"t": 19.27, "s": "你要有更大的碗，"}, {"t": 21.67, "s": "去接受更大的回撤，"}, {"t": 24.36, "s": "以及坚定更强的信仰。"}]},
+            {"text": "高手不怕踏空，只打自己能驾驭的机会", "code": "M68", "origSeq": 6, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "一定要记住，高手不怕踏空。因为所谓的踏空，只是你在众多你能驾驭的机会里边，没有按扳机的那一次。但是你知道你的玩法跟你的策略，你是干嘛的？你就是专门打的就是这种鸟。", "cues": [{"t": 0.35, "s": "一定要记住，高手不怕踏空。"}, {"t": 4.23, "s": "因为所谓的踏空只是你在众多你能驾驭的机会里边没有按扳机的那一次，"}, {"t": 17.68, "s": "但是你知道你的玩法跟你的策略，"}, {"t": 23.99, "s": "你是干嘛的？"}, {"t": 26.8, "s": "你就是你专门打的就是这种鸟。"}]},
+            {"text": "电脑死机都知道重启，为什么你的账户不重启？", "code": "M69", "origSeq": 8, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "就跟你们电脑死机，或者是运行特别慢、开始卡的时候，你是不是下意识的都知道要重启一下？为什么你的账户不重启呢？", "cues": [{"t": 0.35, "s": "就跟你们电脑死机，"}, {"t": 2.09, "s": "或者是运行特别慢，"}, {"t": 3.83, "s": "开始卡的时候，"}, {"t": 5.18, "s": "你是不是下意识的都知道要重启一下，"}, {"t": 8.47, "s": "为什么你的账户不重启呢？"}]},
+            {"text": "不要怕踏空，踏空只是没赚钱，崩了才真受不了", "code": "M70", "origSeq": 9, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "所以之前我一直在重复，我说你不要怕踏空，你只是没赚钱。但是真一把咣叽，这不就来了，你受不了的，你崩了你就崩了。", "cues": [{"t": 0.35, "s": "所以之前我一直在重复，"}, {"t": 3.34, "s": "我说你不要怕踏空，"}, {"t": 5.78, "s": "你只是没赚钱。"}, {"t": 7.69, "s": "但是真一把咣叽这不就来了，"}, {"t": 10.18, "s": "你受不了的，"}, {"t": 11.33, "s": "你崩了你就崩了。"}]},
+            {"text": "市场不会简单重复，但你得认，因为你输不起", "code": "M71", "origSeq": 10, "isNew": true, "tags": ["warn", "calm", "new"], "transcript": "市场不会是简单重复，但是你得认，因为为什么？因为你输不起。", "cues": [{"t": 0.35, "s": "市场不会简单重复，但是你得认，因为为什么？"}, {"t": 4.9, "s": "因为你输不起。"}]},
+            {"text": "别融资、别卖房炒股，一定要拿你输得起的钱", "code": "M72", "origSeq": 24, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "一不要拿卖房的钱炒股，别做反了，应该是拿股市赚的钱买房；第二不要融资炒股；第三不要拿你现在驾驭不了的钱去炒股，千万不要，一定要拿你输得起的钱。", "cues": [{"t": 0.35, "s": "一不要拿卖房的钱炒股，"}, {"t": 2.16, "s": "别做反了，应该是拿股市赚的钱买房。"}, {"t": 5.34, "s": "第二不要融资炒股。"}, {"t": 7.52, "s": "第三不要拿你现在驾驭不了的钱去炒股，"}, {"t": 13.52, "s": "千万不要就是一定要拿你输得起的钱。"}]},
+            {"text": "空仓怕上涨，满仓怕下跌，没有一刻安心不行", "code": "M73", "origSeq": 26, "isNew": true, "tags": ["calm", "hold", "new"], "transcript": "空仓的时候怕上涨，满仓的时候怕下跌，反正就是怕，怎么都不行，没有一刻是感觉有安全感、有舒适的，那不行。", "cues": [{"t": 0.35, "s": "空仓的时候怕上涨，"}, {"t": 1.6, "s": "满仓时候怕下跌，"}, {"t": 2.72, "s": "反正就是怕怎么都不行。"}, {"t": 4.25, "s": "没有一刻是感觉有有安全感，有有舒适的那不行。"}]},
+            {"text": "从来都是熊市涨技术，牛市赚大钱", "code": "M74", "origSeq": 28, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "从来都是在熊市涨技术，牛市赚大钱；熊市涨技术，牛市赚大钱。", "cues": [{"t": 0.35, "s": "在于就在于以我的经验以及我遇到的所有的只要干这行的，"}, {"t": 12.48, "s": "从来都是在熊市涨技术。"}, {"t": 23.55, "s": "牛市赚大钱，熊市涨技术，牛市赚大钱。"}]},
+            {"text": "做交易要在节奏之内，节奏乱了就拍掉", "code": "M75", "origSeq": 29, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "做交易最重要的就是要在你的节奏之内，你的节奏已经乱了，就拍掉，拍掉之后整个世界安静了，明白这意思吗？", "cues": [{"t": 0.35, "s": "我经常跟你们说，"}, {"t": 1.72, "s": "我是不是害怕，"}, {"t": 2.92, "s": "是不是特别害怕，"}, {"t": 4.28, "s": "害怕你就卖，"}, {"t": 5.31, "s": "说你不要考虑是止损还是割肉，"}, {"t": 7.71, "s": "你不用考虑做交易最重要的就是说你要在你的节奏之内，"}, {"t": 11.98, "s": "你的节奏已经乱了，就拍掉，"}, {"t": 14.21, "s": "拍掉之后整个世界安静了，"}, {"t": 16.26, "s": "明白这意思吗？"}]},
+            {"text": "做得越多、判断越多，错误的概率就越大", "code": "M76", "origSeq": 31, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "参与市场里面的所有人，每天无时无刻都在跟着自己的认知来做事情。所以这里边你做的事情越多，你做的判断越多，你错误的概率就越大。", "cues": [{"t": 0.35, "s": "除了他以外，"}, {"t": 2.37, "s": "参与市场里面的所有人，"}, {"t": 6.08, "s": "每天无时无刻都在跟着自己的认知来做事情。"}, {"t": 14.43, "s": "所以这里边你做的事情越多，"}, {"t": 17.5, "s": "你做的判断越多，"}, {"t": 19.38, "s": "你错误的概率就越大。"}]},
+            {"text": "市场无论涨跌，只要节奏乱了，赚多少都亏回去", "code": "M77", "origSeq": 32, "isNew": true, "tags": ["warn", "calm", "new"], "transcript": "因为如果你自己没有自己的交易节奏的话，市场无论涨还是跌，你只要节奏乱了，赚多少钱都亏回去。", "cues": [{"t": 0.35, "s": "因为如果你自己没有自己的交易节奏的话，"}, {"t": 4.16, "s": "市场无论涨还是跌，"}, {"t": 5.96, "s": "你最后你只要节奏乱了，"}, {"t": 8.17, "s": "你他妈赚多少钱都亏回去。"}]},
+            {"text": "慢就是快：一是比别人挣得多，二是比别人亏得少", "code": "M78", "origSeq": 34, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "如果你要能在空头区间忍住了，一来一回别人10%，你20%，慢就是快。所以两个维度：一个维度是你比别人挣得多，另外一个维度是你比别人亏得少。", "cues": [{"t": 0.35, "s": "如果你要能在空头区间"}, {"t": 5.27, "s": "忍住了 一来一回别人10%"}, {"t": 10.03, "s": "你20% 慢就是快"}, {"t": 13.38, "s": "所以两个维度 一个维度是你比别人挣得多"}, {"t": 19.54, "s": "另外一个维度是你比别人亏的少"}]},
+            {"text": "有吃肉的时候就有挨打的时候，挨打立正站好就行", "code": "M79", "origSeq": 36, "isNew": true, "tags": ["hold", "warn", "new"], "transcript": "因为这个市场就是这样的，你有吃肉的时候，就有挨打的时候，挨打的时候立正站好就行了，又没给你打死，怕什么？有什么可怕的呢？", "cues": [{"t": 0.35, "s": "因为这个市场"}, {"t": 2.02, "s": "就是这样的"}, {"t": 4.35, "s": "就是你有吃肉的时候 你就有挨打的时候"}, {"t": 7.44, "s": "挨打的时候你就得立正站好就行了"}, {"t": 10.35, "s": "又没给你打死 怕什么？"}, {"t": 13.1, "s": "有什么可怕的呢？"}]},
+            {"text": "消息是为盘面服务的，先看盘面，再看消息", "code": "M80", "origSeq": 37, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "消息是为盘面服务的，消息是服务盘面。所以千万别因为消息而去买票，要因为先关注到了盘面，然后再去看消息。", "cues": [{"t": 0.35, "s": "消息是为盘面服务的"}, {"t": 2.63, "s": "是的啊"}, {"t": 3.85, "s": "消息是服务盘面再进"}, {"t": 7.5, "s": "所以千万别因为消息而去买票给你"}, {"t": 12.84, "s": "要因为先关注到了盘面"}, {"t": 15.28, "s": "然后再去看消息"}]},
+            {"text": "市场很磨人，有些钱就是坐着等出来的", "code": "M81", "origSeq": 41, "isNew": true, "tags": ["hold", "new"], "transcript": "因为市场一直在博弈，有人想动，有人压着不让你动，就是很磨人，有些钱就是坐着等出来的，没有什么额外的更好办法。", "cues": [{"t": 0.35, "s": "因为市场一直在博弈，"}, {"t": 2.98, "s": "有人想动，有人压着不让你动，"}, {"t": 6.66, "s": "那就是这样就是很磨人，"}, {"t": 9.55, "s": "有些钱就是坐着等出来的，"}, {"t": 12.7, "s": "没有什么额外的更好办法。"}]},
+            {"text": "很多散户都是在牛市输大钱", "code": "M82", "origSeq": 44, "isNew": true, "tags": ["warn", "calm", "new"], "transcript": "很多散户就是在牛市输大钱，熊市除非买基金被套，否则没有赚钱效应大家不来股市；正是因为牛市有赚钱效应，很多人把自己驾驭不了的钱拿到账户里瞎操作。", "cues": [{"t": 0.35, "s": "很多散户就是在牛市输大钱，"}, {"t": 2.62, "s": "熊市除非你买一基金被套了，"}, {"t": 4.88, "s": "否则没有赚钱效应的话，"}, {"t": 6.8, "s": "大家都是存钱不来股市的。"}, {"t": 11.0, "s": "正是因为牛市有赚钱效应，"}, {"t": 13.47, "s": "很多人把自己驾驭不了的钱拿过来放到自己的账户里边，"}, {"t": 18.6, "s": "然后去瞎操作。"}]},
+            {"text": "买得多的涨得少，买得少的涨得多，好东西都稀缺", "code": "M83", "origSeq": 47, "isNew": true, "tags": ["tao", "hold", "new"], "transcript": "买得多的涨得少，买得少的涨得多，这是事实。为什么？因为好东西都稀缺，能让你舒舒服服买到的，要么是你认知内的机会，要么就是这个东西根本不值钱。", "cues": [{"t": 0.35, "s": "这个当时都讲的是特别细，"}, {"t": 2.27, "s": "咱就不再细讲，"}, {"t": 3.39, "s": "只是给你咱们复个盘，"}, {"t": 4.99, "s": "买的多的涨的少，"}, {"t": 6.27, "s": "买的少的涨涨得多，"}, {"t": 7.71, "s": "这是事实。"}, {"t": 8.63, "s": "为什么？"}, {"t": 8.92, "s": "因为好东西都稀缺，"}, {"t": 10.41, "s": "能让你舒舒服服买到东西，"}, {"t": 12.4, "s": "要么是你认知内的机会，"}, {"t": 14.23, "s": "要么就是这个东西根本不值钱。"}]},
+            {"text": "散户老亏钱：高位把钱变筹码，低位把筹码变钱", "code": "M84", "origSeq": 49, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "整个市场机构玩的是什么？玩的就是筹码。散户老亏钱就在于你的筹码老是高位的——高位把钱变成筹码，低位把筹码变成钱。", "cues": [{"t": 0.35, "s": "所以说我上礼拜给大家讲说，"}, {"t": 3.18, "s": "整个市场机构玩的是什么？"}, {"t": 5.79, "s": "玩的就是筹码。"}, {"t": 7.61, "s": "散户老亏钱就在于你的筹码老是高位的。"}, {"t": 11.0, "s": "高位你要把钱变成筹码，低位把筹码变成钱。"}]},
+            {"text": "身边人都觉得牛逼了，早走让别人结账，晚走替人结账", "code": "M85", "origSeq": 64, "isNew": true, "tags": ["warn", "new"], "transcript": "因为你身边人都觉得自己很牛逼了，那谁输钱呢？总要有人为这个市场买单和结账，你早走让别人给你结账，你晚走你给别人结账，反正就是大家互相结。", "cues": [{"t": 0.35, "s": "因为你身边人都觉得自己很牛逼了，那谁输钱呢？"}, {"t": 4.29, "s": "那总要有人为这个市场来买单和结账，对不对？"}, {"t": 7.61, "s": "你早走你就让别人给你结账，"}, {"t": 9.54, "s": "你晚走你给别人结账，"}, {"t": 11.03, "s": "反正就是大家互相结。"}]},
+            {"text": "涨上去的钱本来也不是你的，亏掉的才是实打实的兵", "code": "M86", "origSeq": 65, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "涨上去的钱你不在很合理，你只是没赚钱而已，那钱本来也不是你的。但是你要是亏掉的钱，那是实打实的，你的一万个士兵、十万个士兵，就少了好几千人。", "cues": [{"t": 0.35, "s": "涨上去的钱你不在很合理"}, {"t": 4.07, "s": "你只是没没赚钱而已"}, {"t": 8.14, "s": "那钱本来也不是你的"}, {"t": 11.63, "s": "但是你要是亏掉的钱"}, {"t": 13.51, "s": "哥们，那是你实打实的"}, {"t": 14.95, "s": "你的士兵1万个士兵"}, {"t": 16.27, "s": "10万个士兵就他妈少了好几千人啊"}, {"t": 19.62, "s": "懂这意思吗"}]},
+            {"text": "股票市场不是公理定理，玩的是模糊的正确", "code": "M87", "origSeq": 72, "isNew": true, "tags": ["tao", "new"], "transcript": "你们很多人是理科高材生，在你们眼里，世界是由公理定理决定的。但在股票市场不是，股票市场玩的是模糊的正确，都是由盘面来决定的。", "cues": [{"t": 0.35, "s": "就是再说一遍，"}, {"t": 1.26, "s": "你们很多人是理科的高材生，"}, {"t": 2.95, "s": "在你们的眼里，"}, {"t": 3.86, "s": "世界上就是由公理定理决定的。"}, {"t": 6.07, "s": "但是在股票市场不是。"}, {"t": 10.67, "s": "股票市场玩的是模糊的，"}, {"t": 12.73, "s": "正确都是由盘面来决定的。"}]},
+            {"text": "投资的收益不来自于勤奋，而来自于节奏", "code": "M88", "origSeq": 73, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "投资这件事儿，它的收益不来自于你勤奋，而是来自于你的节奏。", "cues": [{"t": 0.35, "s": "就是说你投资这件事，"}, {"t": 3.17, "s": "它的收益不来自于你勤奋，"}, {"t": 6.55, "s": "而是来自于你的节奏。"}]},
+            {"text": "做股票不是非黑即白的做题，绝对不是二元对立", "code": "M89", "origSeq": 74, "isNew": true, "tags": ["tao", "new"], "transcript": "做股票做交易绝对不是二元对立的，绝对不是什么对错黑白。绝大部分散户永远在亏钱，就在于从小接受的教育不是黑就是白，不是一就是零。", "cues": [{"t": 0.35, "s": "做股票做交易"}, {"t": 2.07, "s": "也许有天会情不"}, {"t": 4.79, "s": "绝对不是二元对立的"}, {"t": 7.71, "s": "绝对不是什么对错"}, {"t": 10.73, "s": "黑白美绝对不是"}, {"t": 13.33, "s": "所以这就是为什么说"}, {"t": 15.24, "s": "中国的绝大部分散户永远在亏钱"}, {"t": 17.72, "s": "就在于我们从小接受到的教育"}, {"t": 19.92, "s": "就是不是黑就是白"}, {"t": 21.28, "s": "不是不，不是一就是零"}]},
+            {"text": "市场是非线性的，没行情时积经验，行情来了啪就起", "code": "M90", "origSeq": 81, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "因为市场是非线性的，行情不行、没行情的时候，你在这不断做交易积累经验，行情来了以后啪就起来。", "cues": [{"t": 0.35, "s": "因为市场是非线性的，"}, {"t": 2.71, "s": "他有时候他的行情不行的时候，"}, {"t": 6.02, "s": "就没行情的时候，"}, {"t": 7.92, "s": "你在这不断的做交易积累经验，"}, {"t": 11.23, "s": "行情来了以后啪就起来啪就就起来。"}]},
+            {"text": "排第一的不是板块而是图形，图形是用钱画出来的", "code": "M91", "origSeq": 84, "isNew": true, "tags": ["calm", "tao", "new"], "transcript": "在我眼里排第一的不是板块，而是图形。因为板块是资金走出来的，图形怎么走好？是用花钱买出来的图形，用钱画的图形，所以图形是第一位。", "cues": [{"t": 0.35, "s": "但比如在我眼里排第一"}, {"t": 3.96, "s": "的不是板块"}, {"t": 6.77, "s": "而是图形"}, {"t": 9.15, "s": "因为板块是资金走出来的"}, {"t": 13.29, "s": "资金靠什么走出来的？"}, {"t": 14.65, "s": "靠图形走出来的"}, {"t": 16.19, "s": "而图形怎么就走好呢？"}, {"t": 17.74, "s": "是因为他用花钱买出来的图形 他用钱画的图形"}, {"t": 22.86, "s": "所以在我这儿是图形是第一位"}]},
+            {"text": "我们做的一切，都是为了应对市场的不确定性", "code": "M92", "origSeq": 86, "isNew": true, "tags": ["tao", "calm", "new"], "transcript": "我们要做的所有事情，就是要应对市场的不确定性。因为只要有一个人知道市场的确定性，那全世界所有钱都是他的。", "cues": [{"t": 0.35, "s": "然后我快速因为你们有些人确实困了，"}, {"t": 3.44, "s": "我快速把下礼拜的应对基于咱们战法应对策略，"}, {"t": 7.27, "s": "我跟大家说一下，"}, {"t": 8.72, "s": "然后没有百分百，"}, {"t": 10.18, "s": "就是说你听完这个以后，"}, {"t": 12.18, "s": "说你说这个你说这个就是没有我们要做的所有事情就是要应对市场的不确定性。"}, {"t": 18.55, "s": "因为只要如果有一个人知道市场的确定性，"}, {"t": 22.22, "s": "那全世界所有钱都是他的，对吧？"}]},
+            {"text": "股票不可能三角：短时间大赚、稳定赚钱、还安全", "code": "M93", "origSeq": 101, "isNew": true, "tags": ["warn", "tao", "new"], "transcript": "那股票也是有一个不可能三角：短时间大赚，然后稳定地赚钱，还安全，这很难。", "cues": [{"t": 0.35, "s": "那股票也是有一个不可能三角啊"}, {"t": 6.69, "s": "短时间大赚"}, {"t": 8.69, "s": "然后稳定的赚钱还安全"}, {"t": 10.97, "s": "卧槽，这这他妈这很难啊"}]},
+            {"text": "投资到最后，就是自己跟自己较劲的事", "code": "M94", "origSeq": 111, "isNew": true, "tags": ["tao", "hold", "new"], "transcript": "到最后你会发现，投资或者投机这件事儿，就是自己跟自己较劲的事情，跟别人没有关系。", "cues": [{"t": 0.35, "s": "就是到最后你会发现投资或者投机这件事儿，"}, {"t": 4.16, "s": "就是自己跟自己较劲的事情，"}, {"t": 6.64, "s": "跟别人没有关系。"}]},
+            {"text": "人多的地方不要去，你能知道的消息就不是消息了", "code": "M95", "origSeq": 136, "isNew": true, "tags": ["calm", "warn", "new"], "transcript": "人多的地方不要去，你能知道的消息就已经不是消息了。", "cues": [{"t": 0.35, "s": "我哥们儿你这闹了 人多的地方不要去"}, {"t": 4.48, "s": "你能知道消息都已经就不是消息了"}]},
+            {"text": "知行难在每根K线都要煎熬4小时，不像复盘一扒拉就过", "code": "M96", "origSeq": 144, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "为什么知跟行很难合一？行是一日一日有时间框架积累下来的；知是一看图一扒拉就过，还没轮到恐慌就已经下一根K线了，但每一根K线你实际要在里边煎熬4个小时，还得有盘后各种自媒体。", "cues": [{"t": 0.35, "s": "为什么"}, {"t": 1.89, "s": "知跟行很难合一？"}, {"t": 5.5, "s": "就在于行的过程当中"}, {"t": 7.85, "s": "它是一日一日有时间框架积累下来的"}, {"t": 12.03, "s": "而你知就一看张图 咱这么一扒拉 走"}, {"t": 18.29, "s": "很快就还没轮到你恐慌的时候"}, {"t": 21.62, "s": "就已经下一根K线了"}, {"t": 23.72, "s": "而每一根K线你实际上你要"}, {"t": 26.52, "s": "自己在里边煎熬4个小时"}, {"t": 29.33, "s": "而且还得有盘后有各种"}, {"t": 32.23, "s": "自媒体"}]},
+            {"text": "翻番不难，难的是翻番前漫长的学习、蛰伏与拉扯期", "code": "M97", "origSeq": 149, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "翻番并不难，难的是在翻番之前，你要有很长时间的学习期和蛰伏期，以及净值来来回回上下的拉扯期，到后面通过复利一下翻番，那个是很快的。", "cues": [{"t": 0.35, "s": "我告诉你，就是翻番并不难，"}, {"t": 4.45, "s": "难的是在翻番之前，"}, {"t": 7.28, "s": "你要有很长时间的蛰伏期，"}, {"t": 11.06, "s": "就学习期和蛰伏期，"}, {"t": 13.9, "s": "以及净值来来回回上下的拉扯期，"}, {"t": 18.62, "s": "到后面通过复利一下翻番，"}, {"t": 22.4, "s": "那个是很快的。"}]},
+            {"text": "复盘白纸黑字写下来，是反复修正直到炼成肌肉反射", "code": "M98", "origSeq": 150, "isNew": true, "tags": ["tao", "calm", "new"], "transcript": "为什么要白纸黑字写下来？写下来之后不是为了以后不犯错了，你还得犯，但是你要反复犯错修正，到最后就成肌肉反射、条件反射。", "cues": [{"t": 0.35, "s": "说为什么你要白纸黑字写下来，"}, {"t": 4.26, "s": "写下来之后不是说为了以后不犯错了，"}, {"t": 9.01, "s": "你还得犯，但是你要反复犯错，"}, {"t": 12.92, "s": "到最后你就成肌肉反射，"}, {"t": 15.99, "s": "就是那个条件反射。"}]},
+            {"text": "你不能只在赚钱的时候才热爱这个市场，万物皆有因果", "code": "M99", "origSeq": 152, "isNew": true, "tags": ["hold", "tao", "new"], "transcript": "You can't love your country only when you win. 你不能只能在胜利的时候才热爱你的国家，就是你不能在你赚钱的时候才热爱这个市场。因为世间万物都是平衡的，都是有回报的，都是有因果的。", "cues": [{"t": 0.2, "s": "You can't love your country only when you win."}, {"t": 3.8, "s": "你不能只能在胜利的时候才热爱你的国家"}, {"t": 7.5, "s": "就是你不能在你赚钱的时候才热爱这个市场"}, {"t": 12.6, "s": "因为世间万物都是平衡的"}, {"t": 15.2, "s": "都是有回报的，都是有因果的"}]},
+            {"text": "当你觉得自己了解市场、觉得很牛逼时，一定会搞你一下", "code": "M100", "origSeq": 154, "isNew": true, "tags": ["warn", "new"], "transcript": "在市场里边谁牛逼完了就一定傻逼……要始终如履薄冰。当你觉得自己了解市场、觉得自己交易都很牛逼的时候，一定会搞你一下。", "cues": [{"t": 0.35, "s": "就是我绝对不是谦虚，"}, {"t": 4.18, "s": "当在市场里边谁牛逼完了就一定**。"}, {"t": 12.47, "s": "所以你们所有给我发作业说Z哥我开悟了，"}, {"t": 19.21, "s": "Z哥我成了，"}, {"t": 21.34, "s": "我是不是一律回的都是慢慢来。"}, {"t": 26.91, "s": "你连续对三次，我会跟你说一个，表扬你一下。"}, {"t": 31.15, "s": "但我还是告诉你要始终的如履薄冰。"}, {"t": 35.93, "s": "就是在于当你觉得自己了解市场的时候，"}, {"t": 39.52, "s": "当你觉得自己交易系统很牛逼的时候，"}, {"t": 42.91, "s": "一定会搞你一下一定会搞你一下的。"}]},
+            {"text": "你最大的对手不是庄，真的是自己——是你的心在动", "code": "M101", "origSeq": 155, "isNew": true, "tags": ["tao", "hold", "new"], "transcript": "你最大的对手不是庄，真的是自己。所以为什么做股票做期货的人最后都禅修，最后发现“菩提本无树，明镜亦非台，心中无一物，何处惹尘埃”，实际上是你的心在动。", "cues": [{"t": 0.35, "s": "对你最大的庄不是你最大对手，"}, {"t": 3.15, "s": "不是庄真的是自己。"}, {"t": 4.96, "s": "所以为什么做股票做期货人最后都信佛，都信命，"}, {"t": 12.36, "s": "最后都禅修，"}, {"t": 14.38, "s": "最后发现这真的菩提本无树，"}, {"t": 18.75, "s": "明镜亦非台，"}, {"t": 20.77, "s": "心中无一物，"}, {"t": 22.78, "s": "何处惹尘埃。"}, {"t": 24.8, "s": "就是说就是你实际上是你的心。"}, {"t": 30.43, "s": "在动。"}]}
         ];
 
-        // 8 条镇店金句黑金典藏彩蛋（全部使用 audio/ 正式版原声，覆盖全部四个心态分类）
-        const GOLD_RARE_CODES = ["M02", "M07", "M11", "M24A", "M41", "M42", "M50", "M55"];
+        // 12 条镇店金句黑金典藏彩蛋（原版 8 条 + 新增心法 4 条 M69/M78/M96/M99，覆盖全部心态池与新增池）
+        const GOLD_RARE_CODES = ["M02", "M07", "M11", "M24A", "M41", "M42", "M50", "M55", "M69", "M78", "M96", "M99"];
         const GOLD_RARE_SET = new Set(GOLD_RARE_CODES);
 
         const MODE_HINTS = {
             all: "默念所问 · 静心抽签",
+            new: "新增 36 签 · 原声同步字幕",
             daily: "每日一签 · 盘前护身符",
             calm: "深呼吸 · 不追不动不乱摸",
             hold: "守得云开 · 熬人的钱",
@@ -1499,7 +1850,9 @@
             eye: `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`,
             playSmall: `<svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>`,
             pauseSmall: `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>`,
-            star: `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+            star: `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            shuffle: `<svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+            seqOrder: `<svg viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`
         };
 
         // ============ 本地持久化（纯前端 localStorage） ============
@@ -1577,7 +1930,14 @@
         const cardTilt = document.getElementById('cardTilt');
         const card = document.getElementById('card');
         const cardFront = document.getElementById('cardFront');
+        const quoteStage = document.getElementById('quoteStage');
         const quoteText = document.getElementById('quote-text');
+        const voiceSubBox = document.getElementById('voiceSubBox');
+        const subStatus = document.getElementById('subStatus');
+        const subLyricViewport = document.getElementById('subLyricViewport');
+        const subLyricTrack = document.getElementById('subLyricTrack');
+        const subFullWrap = document.getElementById('subFullWrap');
+        const subFullText = document.getElementById('subFullText');
         const signTag = document.getElementById('signTag');
         const backSubhint = document.getElementById('backSubhint');
         const cardVoiceWave = document.getElementById('cardVoiceWave');
@@ -1595,14 +1955,17 @@
         const soundLabel = document.getElementById('soundLabel');
         const playBtn = document.getElementById('playBtn');
         const playLabel = document.getElementById('playLabel');
-        const modeBtn = document.getElementById('modeBtn');
-        const modeGlyph = document.getElementById('modeGlyph');
-        const modeLabel = document.getElementById('modeLabel');
+        const toolbarWrap = document.getElementById('toolbarWrap');
+        const poolBtn = document.getElementById('poolBtn');
+        const poolLabel = document.getElementById('poolLabel');
+        const poolMenu = document.getElementById('poolMenu');
+        const poolGrid = document.getElementById('poolGrid');
         const helpBtn = document.getElementById('helpBtn');
-        const modeStrip = document.getElementById('modeStrip');
         const radioBar = document.getElementById('radioBar');
         const radioStatus = document.getElementById('radioStatus');
         const radioToggleBtn = document.getElementById('radioToggleBtn');
+        const radioOrderBtn = document.getElementById('radioOrderBtn');
+        const radioPauseBtn = document.getElementById('radioPauseBtn');
         const radioNextBtn = document.getElementById('radioNextBtn');
         const radioStopBtn = document.getElementById('radioStopBtn');
         const quotesModal = document.getElementById('quotes-modal');
@@ -1633,6 +1996,10 @@
         let audioOrigin = null; // 'card' | 'list'
         let dexFilter = 'all';  // all | got | unseen | fav
         let radioActive = false;
+        let radioPaused = false;
+        let radioOrder = 'shuffle'; // 'shuffle' | 'seq'
+        let radioSeqIdx = -1;
+        let radioCurrentNum = '';
         let radioTimer = null;
         let tipTimer = null;
         let timers = [];
@@ -1662,15 +2029,17 @@
         }
 
         function maybeRollRare(mode) {
-            // 约 12% 概率触发黑金典藏彩蛋（从 8 条镇店金句里按当前心态抽取）
+            // 约 12% 概率触发黑金典藏彩蛋（优先抽取尚未解锁的黑金签，集齐后再随机）
             if (Math.random() > 0.12) return null;
             const pool = quotes
                 .map((q, idx) => ({ q, idx }))
                 .filter(({ q }) => GOLD_RARE_SET.has(q.code) && (mode === 'all' || q.tags.includes(mode)));
             if (pool.length === 0) return null;
-            const candidates = (currentCard && pool.length > 1)
-                ? pool.filter(({ q }) => q.code !== currentCard.code)
-                : pool;
+            const uncollected = pool.filter(({ q }) => !store.rareFound.has(q.code));
+            const basePool = uncollected.length > 0 ? uncollected : pool;
+            const candidates = (currentCard && basePool.length > 1)
+                ? basePool.filter(({ q }) => q.code !== currentCard.code)
+                : basePool;
             return candidates[Math.floor(Math.random() * candidates.length)];
         }
 
@@ -1704,6 +2073,115 @@
                 quoteText.classList.add('quote-enter');
             }
         }
+        // ============ v1.50 签池下拉切换控制 ============
+        const POOL_SHORT_LABELS = {
+            all: '盲抽',
+            new: '新签',
+            daily: '今日',
+            calm: '防上头',
+            hold: '抗煎熬',
+            warn: '防飘了',
+            tao: '悟道'
+        };
+        let poolMenuOpen = false;
+
+        function syncPoolCounts() {
+            const setTxt = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = `${n} 签`; };
+            setTxt('cnt-all', quotes.length);
+            setTxt('cnt-new', quotes.filter(q => q.isNew).length);
+            ['calm', 'hold', 'warn', 'tao'].forEach(t => {
+                setTxt(`cnt-${t}`, quotes.filter(q => q.tags.includes(t)).length);
+            });
+            const th = document.getElementById('poolTotalHint');
+            if (th) th.textContent = `共 ${quotes.length} 签`;
+        }
+
+        function setPoolMenuOpen(open) {
+            poolMenuOpen = Boolean(open);
+            poolMenu.classList.toggle('is-open', poolMenuOpen);
+            poolBtn.classList.toggle('is-menu-open', poolMenuOpen);
+            poolBtn.setAttribute('aria-expanded', String(poolMenuOpen));
+        }
+
+        // ============ v1.50 实时滚动原话 → 播完平滑显小字全文 ============
+        let activeCues = [];
+        let lastCueIdx = -1;
+
+        function resetDualSubUI() {
+            quoteStage.classList.remove('is-dual');
+            voiceSubBox.classList.remove('is-scrolling', 'is-summary');
+            subLyricTrack.innerHTML = '';
+            subLyricTrack.style.transform = 'translateY(0px)';
+            subFullText.textContent = '';
+            subFullWrap.scrollTop = 0;
+            activeCues = [];
+            lastCueIdx = -1;
+        }
+
+        function setupDualSubForCard(cardObj, willPlayAudio) {
+            const qMeta = quotes.find(x => x.code === cardObj.code);
+            if (!qMeta || !qMeta.transcript) {
+                resetDualSubUI();
+                return;
+            }
+            quoteStage.classList.add('is-dual');
+            subFullText.textContent = qMeta.transcript;
+            subFullWrap.scrollTop = 0;
+            activeCues = Array.isArray(qMeta.cues) ? qMeta.cues : [];
+            lastCueIdx = -1;
+
+            subLyricTrack.innerHTML = '';
+            activeCues.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'sub-lyric-line' + (idx === 0 ? ' is-current' : '');
+                div.textContent = c.s;
+                subLyricTrack.appendChild(div);
+            });
+            subLyricTrack.style.transform = 'translateY(0px)';
+
+            if (willPlayAudio && activeCues.length > 0) {
+                showSubScrolling();
+            } else {
+                showSubSummary('原话全文 · 点上方朗读可听原声');
+            }
+        }
+
+        function showSubScrolling() {
+            if (!quoteStage.classList.contains('is-dual')) return;
+            voiceSubBox.classList.remove('is-summary');
+            voiceSubBox.classList.add('is-scrolling');
+            subStatus.textContent = '原声同步滚动中…';
+            lastCueIdx = -1;
+            updateLyricProgress(0);
+        }
+
+        function showSubSummary(label = '完整原话') {
+            if (!quoteStage.classList.contains('is-dual')) return;
+            voiceSubBox.classList.remove('is-scrolling');
+            voiceSubBox.classList.add('is-summary');
+            subStatus.textContent = label;
+            subFullWrap.scrollTop = 0;
+        }
+
+        function updateLyricProgress(currentSec) {
+            if (!voiceSubBox.classList.contains('is-scrolling') || activeCues.length === 0) return;
+            let idx = 0;
+            for (let i = 0; i < activeCues.length; i++) {
+                if (currentSec >= activeCues[i].t - 0.12) idx = i;
+                else break;
+            }
+            if (idx === lastCueIdx) return;
+            lastCueIdx = idx;
+            const lines = subLyricTrack.querySelectorAll('.sub-lyric-line');
+            lines.forEach((el, i) => el.classList.toggle('is-current', i === idx));
+            const curEl = lines[idx];
+            if (curEl) {
+                const viewH = subLyricViewport.clientHeight || 82;
+                const offset = curEl.offsetTop - (viewH / 2) + (curEl.offsetHeight / 2);
+                subLyricTrack.style.transform = `translateY(${-Math.max(0, offset)}px)`;
+            }
+        }
+
 
         function syncLockUI() {
             lockIcon.innerHTML = isLocked ? ICONS.locked : ICONS.unlocked;
@@ -1738,11 +2216,12 @@
             fogToggleBtn.textContent = store.fogMode ? '迷雾·开' : '迷雾';
         }
         function syncPlayingUI() {
-            const isCardPlaying = Boolean(currentAudio && audioOrigin === 'card');
+            const isCardPlaying = Boolean(currentAudio && audioOrigin === 'card' && !currentAudio.paused);
             playBtn.classList.toggle('is-playing', isCardPlaying);
             playBtn.classList.toggle('is-active', isCardPlaying);
-            playLabel.textContent = isCardPlaying ? '暂停' : '朗读';
+            playLabel.textContent = isCardPlaying ? '暂停' : (radioActive && radioPaused ? '继续' : '朗读');
             cardVoiceWave.classList.toggle('is-playing', isCardPlaying && isFlipped);
+            syncRadioControlUI();
 
             quotesList.querySelectorAll('li').forEach(li => {
                 const rowPlaying = Boolean(currentAudio && audioOrigin === 'list' && li.dataset.code === playingCode);
@@ -1767,6 +2246,9 @@
             if (currentAudio) {
                 currentAudio.onended = null;
                 currentAudio.onerror = null;
+                currentAudio.ontimeupdate = null;
+                currentAudio.onplaying = null;
+                currentAudio.onpause = null;
                 currentAudio.pause();
                 try { currentAudio.currentTime = 0; } catch (e) {}
                 currentAudio = null;
@@ -1832,16 +2314,37 @@
                     tryNext();
                 };
 
+                if (origin === 'card' && quoteStage.classList.contains('is-dual') && activeCues.length > 0) {
+                    showSubScrolling();
+                    audio.ontimeupdate = () => {
+                        if (token !== playToken) return;
+                        updateLyricProgress(audio.currentTime || 0);
+                    };
+                }
                 audio.onended = () => {
                     if (token !== playToken) return;
                     currentAudio = null;
                     playingCode = null;
                     audioOrigin = null;
                     syncPlayingUI();
+                    if (origin === 'card' && quoteStage.classList.contains('is-dual')) {
+                        showSubSummary('原声播完 · 完整原话');
+                    }
                     if (onFinished) onFinished();
                 };
+                audio.onplaying = () => {
+                    if (token !== playToken) return;
+                    syncPlayingUI();
+                };
+                audio.onpause = () => {
+                    if (token !== playToken) return;
+                    syncPlayingUI();
+                };
                 audio.onerror = fallback;
-                audio.play().catch(err => {
+                audio.play().then(() => {
+                    if (token !== playToken) return;
+                    syncPlayingUI();
+                }).catch(err => {
                     if (token !== playToken) return;
                     if (err && err.name === 'NotAllowedError') {
                         stopAudio();
@@ -1881,6 +2384,7 @@
                 signTag.textContent = cardObj.tagLabel;
                 quoteText.textContent = cardObj.text;
                 styleQuote(cardObj.text, true);
+                setupDualSubForCard(cardObj, shouldPlaySound);
                 card.classList.add('is-flipped');
                 isFlipped = true;
                 syncCardActionBtns();
@@ -1892,6 +2396,7 @@
                 }
 
                 schedule(() => {
+                    if (radioActive && radioPaused) return;
                     if (shouldPlaySound) {
                         playSources(sources, cardObj.code, 'card', primed, onAudioEnded);
                     } else if (onAudioEnded) {
@@ -1969,7 +2474,7 @@
 
             const { q, idx } = pickFromMode(drawMode);
             const signNum = String(idx + 1).padStart(2, '0');
-            const tagNames = { all: `第 ${signNum} 签`, calm: `防上头 · ${signNum}`, hold: `抗煎熬 · ${signNum}`, warn: `防飘了 · ${signNum}`, tao: `悟道 · ${signNum}` };
+            const tagNames = { all: `第 ${signNum} 签`, new: `新增心法 · ${signNum}`, calm: `防上头 · ${signNum}`, hold: `抗煎熬 · ${signNum}`, warn: `防飘了 · ${signNum}`, tao: `悟道 · ${signNum}` };
             revealCard({
                 code: q.code,
                 text: q.text,
@@ -1979,36 +2484,119 @@
             }, soundEnabled);
         }
 
-        // ============ 电台连播模式 ============
+        // ============ 电台连播模式（支持随机/顺序切换 + 暂停续播，与顶部朗读钮状态完全同步） ============
+        function syncRadioControlUI() {
+            if (!radioOrderBtn || !radioPauseBtn) return;
+            const isSeq = radioOrder === 'seq';
+            radioOrderBtn.innerHTML = isSeq ? ICONS.seqOrder : ICONS.shuffle;
+            radioOrderBtn.classList.toggle('is-active', isSeq);
+            radioOrderBtn.title = isSeq ? '当前：顺序连播（点击切随机）' : '当前：随机连播（点击切顺序）';
+
+            radioPauseBtn.innerHTML = radioPaused ? ICONS.playSmall : ICONS.pauseSmall;
+            radioPauseBtn.classList.toggle('is-active', radioPaused);
+            radioPauseBtn.title = radioPaused ? '继续电台播放' : '暂停电台播放';
+
+            radioBar.classList.toggle('is-paused', radioActive && radioPaused);
+            if (radioActive && radioCurrentNum) {
+                radioStatus.textContent = radioPaused
+                    ? `暂停 · 第${radioCurrentNum}签`
+                    : `电台 · 第${radioCurrentNum}签`;
+            }
+        }
+
         function startRadio() {
             radioActive = true;
+            radioPaused = false;
+            if (currentCard && typeof currentCard.index === 'number') {
+                radioSeqIdx = currentCard.index;
+            }
             radioBar.classList.add('is-on');
             radioToggleBtn.classList.add('is-on');
-            radioToggleBtn.textContent = '停止电台';
+            radioToggleBtn.textContent = '退出电台';
             if (!soundEnabled) {
                 soundEnabled = true;
                 syncSoundUI();
             }
+            syncRadioControlUI();
             dismissModal();
             playNextRadioItem();
         }
 
         function stopRadio() {
             radioActive = false;
+            radioPaused = false;
+            radioCurrentNum = '';
             clearTimeout(radioTimer);
             radioTimer = null;
-            radioBar.classList.remove('is-on');
+            radioBar.classList.remove('is-on', 'is-paused');
             radioToggleBtn.classList.remove('is-on');
             radioToggleBtn.textContent = '电台连播';
             stopAudio();
+            syncRadioControlUI();
+        }
+
+        function toggleRadioPause() {
+            if (!radioActive) return;
+            if (!radioPaused) {
+                // 暂停：保留当前播放进度，不退出电台模式
+                radioPaused = true;
+                clearTimeout(radioTimer);
+                radioTimer = null;
+                if (currentAudio && audioOrigin === 'card' && !currentAudio.paused) {
+                    currentAudio.pause();
+                }
+                if (quoteStage.classList.contains('is-dual')) {
+                    showSubSummary('已暂停 · 完整原话');
+                }
+                syncPlayingUI();
+            } else {
+                // 继续：从暂停位置续播；若恰好停在两首间隔则直接播下一条
+                radioPaused = false;
+                if (currentAudio && audioOrigin === 'card' && currentAudio.paused && !currentAudio.ended) {
+                    if (quoteStage.classList.contains('is-dual') && activeCues.length > 0) {
+                        showSubScrolling();
+                        updateLyricProgress(currentAudio.currentTime || 0);
+                    }
+                    currentAudio.play().then(() => {
+                        syncPlayingUI();
+                    }).catch(() => {
+                        playNextRadioItem();
+                    });
+                } else {
+                    playNextRadioItem();
+                }
+                syncPlayingUI();
+            }
+        }
+
+        function toggleRadioOrder() {
+            radioOrder = radioOrder === 'shuffle' ? 'seq' : 'shuffle';
+            if (radioOrder === 'seq' && currentCard && typeof currentCard.index === 'number') {
+                radioSeqIdx = currentCard.index;
+            }
+            syncRadioControlUI();
+            showTip(radioOrder === 'seq' ? '电台已切换：顺序连播' : '电台已切换：随机连播');
         }
 
         function playNextRadioItem() {
             if (!radioActive) return;
+            radioPaused = false;
             clearTimeout(radioTimer);
-            const { q, idx } = pickFromMode('all');
+            radioTimer = null;
+            let q, idx;
+            if (radioOrder === 'seq') {
+                radioSeqIdx = (radioSeqIdx + 1) % quotes.length;
+                idx = radioSeqIdx;
+                q = quotes[idx];
+            } else {
+                const picked = pickFromMode('all');
+                q = picked.q;
+                idx = picked.idx;
+                radioSeqIdx = idx;
+            }
             const signNum = String(idx + 1).padStart(2, '0');
-            radioStatus.textContent = `电台连播中 · 第 ${signNum} 签`;
+            radioCurrentNum = signNum;
+            syncRadioControlUI();
             revealCard({
                 code: q.code,
                 text: q.text,
@@ -2016,21 +2604,27 @@
                 isRare: false,
                 tagLabel: `电台 · 第 ${signNum} 签`
             }, true, () => {
-                if (!radioActive) return;
+                if (!radioActive || radioPaused) return;
                 radioTimer = setTimeout(playNextRadioItem, 1500);
             });
         }
 
         // ============ 一键存图（纯前端 Canvas 1080×1728 高清导出） ============
         function wrapHorizontalLines(ctx, text, maxWidth) {
+            const noLineStart = /^[，。？！、；：”’）】》—,.!?;:]$/;
             const chars = Array.from(text);
             const lines = [];
             let line = '';
             for (const ch of chars) {
                 const test = line + ch;
                 if (ctx.measureText(test).width > maxWidth && line.length > 0) {
-                    lines.push(line);
-                    line = ch;
+                    if (noLineStart.test(ch)) {
+                        lines.push(line + ch);
+                        line = '';
+                    } else {
+                        lines.push(line);
+                        line = ch;
+                    }
                 } else {
                     line = test;
                 }
@@ -2050,7 +2644,6 @@
             canvas.height = H;
             const ctx = canvas.getContext('2d');
             const isRare = Boolean(currentCard.isRare);
-            const isVertical = quoteText.classList.contains('v-mode');
 
             // 1. 外底色
             ctx.fillStyle = isRare ? '#0d0b0a' : '#181414';
@@ -2132,41 +2725,44 @@
             ctx.fillStyle = isRare ? '#fae4b4' : '#241e1a';
             const serifFont = '"Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif';
 
-            if (!isVertical) {
-                const fontSize = len <= 10 ? 74 : len <= 26 ? 62 : len <= 44 ? 54 : 48;
-                const lineHeight = fontSize * 1.78;
+            const qMetaPoster = quotes.find(x => x.code === currentCard.code);
+            const subTranscript = qMetaPoster && qMetaPoster.transcript ? qMetaPoster.transcript : '';
+            {
+                const fontSize = subTranscript ? 56 : (len <= 10 ? 74 : len <= 26 ? 62 : len <= 44 ? 54 : 48);
+                const lineHeight = fontSize * 1.66;
                 ctx.font = `600 ${fontSize}px ${serifFont}`;
                 const lines = wrapHorizontalLines(ctx, text, fw - 170);
-                const totalH = lines.length * lineHeight;
-                const startY = H / 2 - totalH / 2 + lineHeight / 2 - 42;
+                const mainH = lines.length * lineHeight;
+                let subLines = [];
+                const subFont = 30;
+                const subLH = subFont * 1.7;
+                if (subTranscript) {
+                    ctx.font = `400 ${subFont}px -apple-system, "PingFang SC", sans-serif`;
+                    subLines = wrapHorizontalLines(ctx, subTranscript, fw - 210);
+                }
+                const subBlockH = subLines.length ? (72 + subLines.length * subLH) : 0;
+                const totalH = mainH + subBlockH;
+                const startY = H / 2 - totalH / 2 + lineHeight / 2 - 52;
+                ctx.font = `600 ${fontSize}px ${serifFont}`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 lines.forEach((ln, i) => {
                     ctx.fillText(ln, W / 2, startY + i * lineHeight);
                 });
-            } else {
-                const fontSize = len <= 10 ? 74 : len <= 26 ? 60 : len <= 44 ? 50 : 44;
-                const stepY = fontSize * 1.24;
-                const colGap = fontSize * 1.72;
-                const maxColH = fh - 460;
-                const maxCharsPerCol = Math.max(4, Math.floor(maxColH / stepY));
-                const chars = Array.from(text);
-                const cols = [];
-                for (let i = 0; i < chars.length; i += maxCharsPerCol) {
-                    cols.push(chars.slice(i, i + maxCharsPerCol));
-                }
-                const totalW = (cols.length - 1) * colGap;
-                const startX = W / 2 + totalW / 2;
-                const topY = H / 2 - (Math.min(chars.length, maxCharsPerCol) * stepY) / 2 - 36;
-                ctx.font = `600 ${fontSize}px ${serifFont}`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                cols.forEach((col, ci) => {
-                    const x = startX - ci * colGap;
-                    col.forEach((ch, ri) => {
-                        ctx.fillText(ch, x, topY + ri * stepY + fontSize / 2);
+                if (subLines.length) {
+                    const divY = startY + (lines.length - 0.5) * lineHeight + 36;
+                    ctx.strokeStyle = isRare ? 'rgba(245, 216, 158, 0.45)' : 'rgba(176, 21, 24, 0.35)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 - 60, divY);
+                    ctx.lineTo(W / 2 + 60, divY);
+                    ctx.stroke();
+                    ctx.fillStyle = isRare ? 'rgba(250, 228, 180, 0.72)' : 'rgba(36, 30, 26, 0.68)';
+                    ctx.font = `400 ${subFont}px -apple-system, "PingFang SC", sans-serif`;
+                    subLines.forEach((sl, j) => {
+                        ctx.fillText(sl, W / 2, divY + 46 + j * subLH);
                     });
-                });
+                }
             }
 
             // 7. 朱文 / 烫金方章（右起竖读：知行合一）
@@ -2256,10 +2852,11 @@
                     if (dexFilter === 'got' && !isGot) return false;
                     if (dexFilter === 'unseen' && isGot) return false;
                     if (dexFilter === 'fav' && !isFav) return false;
+                    if (dexFilter === 'new' && !q.isNew) return false;
                     if (!kw) return true;
                     if (store.fogMode && !isGot) return false;
                     const numStr = String(idx + 1).padStart(2, '0');
-                    return q.text.toLowerCase().includes(kw) || numStr.includes(kw);
+                    return q.text.toLowerCase().includes(kw) || (q.transcript && q.transcript.toLowerCase().includes(kw)) || numStr.includes(kw);
                 });
 
             searchCount.textContent = `${filtered.length} / ${quotes.length}`;
@@ -2328,7 +2925,7 @@
                     if (currentAudio && audioOrigin === 'list' && playingCode === q.code) {
                         stopAudio();
                     } else {
-                        playSources([`audio/${q.code}.mp3`, `audio/${q.code}.FLAC`], q.code, 'list');
+                        playSources(getAudioSources(q), q.code, 'list');
                     }
                 });
 
@@ -2349,6 +2946,12 @@
                 const textSpan = document.createElement('span');
                 textSpan.className = 'quote-item-text' + (fogged ? ' is-fogged' : '');
                 textSpan.textContent = fogged ? '？？？ 待缘分揭晓' : q.text;
+                if (!fogged && q.isNew) {
+                    const b = document.createElement('span');
+                    b.className = 'preview-badge';
+                    b.textContent = '新增';
+                    textSpan.appendChild(b);
+                }
 
                 li.append(indexSpan, viewBtn, playRowBtn, favRowBtn, textSpan);
                 frag.appendChild(li);
@@ -2372,13 +2975,22 @@
             scene.addEventListener('mouseleave', () => { cardTilt.style.transform = ''; });
         }
 
+        // 原话滚动区完全隔离事件：无论卡牌是否锁定，手指/滚轮都能顺滑上下滚读，绝不误触发防误触提示
+        ['click', 'pointerdown', 'touchstart', 'touchmove', 'touchend', 'wheel'].forEach(evt => {
+            voiceSubBox.addEventListener(evt, (e) => {
+                e.stopPropagation();
+            }, { passive: true });
+        });
+
         let touchStartX = 0, touchStartY = 0;
         card.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.voice-sub-box')) return;
             if (e.touches.length !== 1) return;
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
         }, { passive: true });
         card.addEventListener('touchend', (e) => {
+            if (e.target.closest('.voice-sub-box')) return;
             if (isLocked || isDrawing || e.changedTouches.length !== 1) return;
             const dx = e.changedTouches[0].clientX - touchStartX;
             const dy = e.changedTouches[0].clientY - touchStartY;
@@ -2388,24 +3000,40 @@
         }, { passive: true });
 
         // ============ 事件绑定 ============
-        modeStrip.addEventListener('click', (e) => {
-            const btn = e.target.closest('.mode-pill');
+        poolBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setPoolMenuOpen(!poolMenuOpen);
+        });
+        poolGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pool-opt');
             if (!btn) return;
+            e.stopPropagation();
             const nextMode = btn.dataset.mode;
+            setPoolMenuOpen(false);
             if (nextMode === drawMode) return;
             drawMode = nextMode;
-            modeStrip.querySelectorAll('.mode-pill').forEach(p => p.classList.toggle('is-active', p === btn));
+            poolGrid.querySelectorAll('.pool-opt').forEach(p => p.classList.toggle('is-active', p === btn));
+            poolLabel.textContent = POOL_SHORT_LABELS[drawMode] || '盲抽';
             backSubhint.textContent = MODE_HINTS[drawMode] || MODE_HINTS.all;
             setDrawingState(isDrawing);
             if (drawMode === 'daily') {
                 showTip('已切换至「今日一签」，每日锁定一张专属心法');
+            } else if (drawMode === 'new') {
+                showTip('已切换至「新增心法（36签）」，点抽牌即可体验');
             } else {
-                showTip(`已切换：${btn.textContent}`);
+                const titleSpan = btn.querySelector('span');
+                showTip(`已切换：${titleSpan ? titleSpan.textContent : btn.textContent}`);
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (poolMenuOpen && !toolbarWrap.contains(e.target)) {
+                setPoolMenuOpen(false);
             }
         });
 
         card.addEventListener('click', (e) => {
-            if (e.target.closest('.card-corner-btn')) return;
+            if (poolMenuOpen) { setPoolMenuOpen(false); return; }
+            if (e.target.closest('.card-corner-btn') || e.target.closest('.voice-sub-box')) return;
             if (isDrawing) return;
             if (isLocked) {
                 cardTilt.classList.remove('is-locked-shake');
@@ -2450,6 +3078,7 @@
             isFlipped = false;
             currentCard = null;
             signTag.textContent = '心法签';
+            resetDualSubUI();
             quoteText.innerHTML = '点击抽取<br>今日交易心法';
             styleQuote('', false);
             syncCardActionBtns();
@@ -2475,8 +3104,15 @@
 
         playBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (radioActive) {
+                toggleRadioPause();
+                return;
+            }
             if (currentAudio && audioOrigin === 'card') {
                 stopAudio();
+                if (quoteStage.classList.contains('is-dual')) {
+                    showSubSummary('已暂停 · 完整原话');
+                }
                 return;
             }
             if (currentCard) {
@@ -2486,16 +3122,7 @@
             }
         });
 
-        modeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const toVertical = !quoteText.classList.contains('v-mode');
-            quoteText.classList.toggle('v-mode', toVertical);
-            modeGlyph.textContent = toVertical ? '竖' : '横';
-            modeLabel.textContent = toVertical ? '竖排' : '横排';
-            modeBtn.classList.toggle('is-active', toVertical);
-            styleQuote(quoteText.textContent, true);
-            showTip(toVertical ? '已切换为国风竖排' : '已切换为现代横排');
-        });
+
 
         verifyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2509,6 +3136,8 @@
             if (radioActive) stopRadio();
             else startRadio();
         });
+        radioOrderBtn.addEventListener('click', toggleRadioOrder);
+        radioPauseBtn.addEventListener('click', toggleRadioPause);
         radioNextBtn.addEventListener('click', playNextRadioItem);
         radioStopBtn.addEventListener('click', stopRadio);
 
@@ -2546,6 +3175,7 @@
 
         document.addEventListener('keydown', (e) => {
             const tag = document.activeElement && document.activeElement.tagName;
+            if (e.key === 'Escape' && poolMenuOpen) { setPoolMenuOpen(false); return; }
             if (e.key === 'Escape' && activeModalId) { dismissModal(); return; }
             if (activeModalId || tag === 'INPUT' || tag === 'TEXTAREA') return;
             if (e.code === 'Space') { e.preventDefault(); drawByCurrentMode(); }
@@ -2554,6 +3184,8 @@
         });
 
         // 初始化
+        syncPoolCounts();
+        syncRadioControlUI();
         syncLockUI();
         syncSoundUI();
         syncDexStats();
